@@ -1,5 +1,6 @@
 name: Windows release
 on:
+  workflow_dispatch:
   push:
     tags: ['v*']
 permissions:
@@ -9,9 +10,12 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-      - run: ./build.ps1
+      - run: |
+          ./build.ps1
+          Get-FileHash dist/Sok-Windows-x64.zip | ForEach-Object { "$($_.Hash)  Sok-Windows-x64.zip" } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
         shell: pwsh
-      - run: gh release create "$env:GITHUB_REF_NAME" dist/Sok-Windows-x64.zip --verify-tag --title "Сок $env:GITHUB_REF_NAME" --notes "Windows x64. Распакуйте ZIP и запустите Install.cmd. Инструкция в README.md."
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "$env:GITHUB_REF_NAME" dist/Sok-Windows-x64.zip dist/SHA256SUMS.txt --verify-tag --title "Сок $env:GITHUB_REF_NAME" --notes "Windows x64. Распакуйте ZIP и запустите Install.cmd. Инструкция в README.md."
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
