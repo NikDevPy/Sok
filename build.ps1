@@ -1,8 +1,8 @@
 ﻿$ErrorActionPreference = 'Stop'
 $out = Join-Path $PSScriptRoot 'dist'
-$stage = Join-Path $out 'Sok'
+$stage = Join-Path $out ('payload-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$files = 'Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
+$files = 'VERSION','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
 foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }
@@ -24,3 +24,11 @@ try {
 $files += 'player','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','WebView2Loader.dll','WebView2-LICENSE.txt'
 $paths = $files | ForEach-Object {Join-Path $stage $_}
 Compress-Archive -LiteralPath $paths -DestinationPath (Join-Path $out 'Sok-Windows-x64.zip') -Force
+
+$version = (Get-Content "$PSScriptRoot\VERSION" -Raw).Trim()
+if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw 'Tag/version mismatch' }
+$compiler = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+if (!(Test-Path $compiler)) { $compiler = "$out\compiler\ISCC.exe" }
+& $compiler /Qp "/DVersion=$version" "/DPayload=$stage" "$PSScriptRoot\setup.iss"
+if ($LASTEXITCODE) { throw 'Setup build failed' }
+Get-FileHash "$out\Sok-Windows-x64.zip","$out\Sok-Setup.exe" | ForEach-Object { "$($_.Hash)  $(Split-Path $_.Path -Leaf)" } | Set-Content "$out\SHA256SUMS.txt" -Encoding ascii

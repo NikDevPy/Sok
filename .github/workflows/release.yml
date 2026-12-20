@@ -11,11 +11,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          if (!(Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install innosetup --version=6.4.3 -y --no-progress }
           ./build.ps1
-          Get-FileHash dist/Sok-Windows-x64.zip | ForEach-Object { "$($_.Hash)  Sok-Windows-x64.zip" } | Set-Content dist/SHA256SUMS.txt -Encoding ascii
         shell: pwsh
       - if: startsWith(github.ref, 'refs/tags/')
-        run: gh release create "$env:GITHUB_REF_NAME" dist/Sok-Windows-x64.zip dist/SHA256SUMS.txt --verify-tag --title "Сок $env:GITHUB_REF_NAME" --notes "Windows x64. Распакуйте ZIP и запустите Install.cmd. Инструкция в README.md."
+        run: gh release create "$env:GITHUB_REF_NAME" dist/Sok-Setup.exe dist/Sok-Windows-x64.zip dist/SHA256SUMS.txt VERSION --verify-tag --title "Сок / Sok $env:GITHUB_REF_NAME" --notes "Windows x64 · Скачайте / Download Sok-Setup.exe · Русский / English"
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}

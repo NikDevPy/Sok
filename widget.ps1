@@ -93,6 +93,15 @@ foreach ($icon in $icons) {
 }
 $add.Add_Click({ Start-Discovery 'regular' })
 $title = New-Object Windows.Controls.TextBlock; $title.Text = 'Сок'; $title.FontFamily = 'Georgia'; $title.FontSize = 25; $title.Cursor = 'SizeAll'; $title.ToolTip = 'Перетащите заголовок, чтобы переместить виджет'
+$logo = New-Object Windows.Controls.Image
+$iconFrames = [Windows.Media.Imaging.IconBitmapDecoder]::new([uri]"$PSScriptRoot\Sok.ico",'PreservePixelFormat','OnLoad').Frames
+$logo.Source = $iconFrames | Sort-Object PixelWidth -Descending | Select-Object -First 1
+[Windows.Media.RenderOptions]::SetBitmapScalingMode($logo,'HighQuality')
+$logo.Width = $logo.Height = 27
+$logo.Margin = '0,0,7,0'
+$logo.VerticalAlignment = 'Center'
+[Windows.Controls.DockPanel]::SetDock($logo,'Left')
+$header.Children.Add($logo) | Out-Null
 $header.Children.Add($title) | Out-Null
 $panel.Children.Add($header) | Out-Null
 $title.Add_MouseLeftButtonDown({
@@ -326,9 +335,11 @@ $settingsPath = Join-Path $PSScriptRoot 'settings.json'
 . (Join-Path $PSScriptRoot 'discovery.ps1')
 $script:preferences = @{ text = 100; scale = 100; model = 'gpt-6.2-sol'; compact = $false; discovery = 1; depth = 0; genres = 'даб, джангл, рутс-регги, джаз, фанк' }
 try {
+ $script:preferences.language = 'ru'
+ if ((Test-Path "$PSScriptRoot\language.txt") -and (Get-Content "$PSScriptRoot\language.txt") -eq 'en') { $script:preferences.language = 'en' }
  if (Test-Path -LiteralPath $settingsPath) {
   $saved = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
-  if ($saved.language -eq 'en') { $script:preferences.language = 'en' }
+  if ($saved.language -in 'ru','en') { $script:preferences.language = $saved.language }
   if ($saved.genres) { $script:preferences.genres = $saved.genres }
   if ($saved.depth -in 0,1,2) { $script:preferences.depth = [int]$saved.depth }
   $script:preferences.compact = [bool]$saved.compact
@@ -636,12 +647,24 @@ $timer = New-Object Windows.Threading.DispatcherTimer
 $timer.Interval = [TimeSpan]::FromMilliseconds(750)
 $script:launchUntil = [DateTime]::MinValue
 $statusPath = Join-Path $PSScriptRoot 'search-status.txt'
+$updateReady = [Threading.EventWaitHandle]::new($false,'ManualReset',"Local\Sok.Update.$PID")
+$script:nextCheck = [DateTime]::UtcNow.AddSeconds(5)
 $timer.Add_Tick({
  try {
   $now = [DateTime]::UtcNow
   $handle = $null
   $busy = [Threading.Mutex]::TryOpenExisting('Local\FridayRecords.Search',[ref]$handle)
   if ($handle) { $handle.Dispose() }
+  if ($now -ge $script:nextCheck -and (!$script:checker -or $script:checker.HasExited)) {
+   $script:nextCheck = $now.AddHours(6)
+   try {
+    $script:checker = Start-Process "$PSHOME\powershell.exe" -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$PSScriptRoot\update.ps1"" -WidgetId $PID" -ErrorAction Stop
+   } catch {}
+  }
+  if (!$busy -and $now -gt $script:launchUntil -and $playerDock.Visibility -ne 'Visible' -and !$window.IsMouseOver -and !$window.IsKeyboardFocusWithin -and $updateReady.WaitOne(0)) {
+   $window.Close()
+   return
+  }
   if ($busy) { $script:launchUntil = [DateTime]::MinValue }
   if (-not $busy -and $now -lt $script:launchUntil) { return }
   $add.IsEnabled = -not $busy

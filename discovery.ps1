@@ -8,6 +8,8 @@ function Get-UiText($ru,$en) {
  return $ru
 }
 function Set-HeaderLanguage {
+ $title.Text = Get-UiText 'Сок' 'Sok'
+ $window.Title = $title.Text
  $gear.ToolTip = Get-UiText 'Настройки' 'Settings'
  $historyButton.ToolTip = Get-UiText 'История оценок' 'Rating history'
  $add.ToolTip = Get-UiText 'Найти до пяти альбомов' 'Find up to five albums'
