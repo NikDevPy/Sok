@@ -332,6 +332,10 @@ $searchProgress.Style = $window.FindResource('SearchProgress')
 $searchProgress.Visibility = 'Collapsed'
 $searchProgress.Margin = '0,5,0,10'
 $panel.Children.Insert(3, $searchProgress)
+# Keep navigation outside the scrolling viewport so its width stays constant.
+$libraryBar = New-Object Windows.Controls.ContentControl
+$libraryBar.HorizontalContentAlignment = 'Stretch'
+[void]$panel.Children.Add($libraryBar)
 $script:currentAlbum = $null
 $script:showHistory = $false
 $settingsPath = Join-Path $PSScriptRoot 'settings.json'
@@ -373,7 +377,7 @@ function Show-Settings {
  $script:activeArt = $null
  $hint.Foreground = '#BDB5A6'
  $script:detailOpen = $true
- $cards.Children.Clear()
+ $libraryBar.Content = $null; $cards.Children.Clear()
  $hint.Text = (Get-UiText 'Настройки' 'Settings')
  $back = New-Object Windows.Controls.Button
  $back.Content = (Get-UiText '←  К списку' '←  Back to list')
@@ -449,7 +453,7 @@ function Show-Album($a) {
   $script:library.seen = @($script:library.seen) + $key
   Save-Library
  }
- $script:detailOpen = $true; $script:currentAlbum = $a; $cards.Children.Clear(); $hint.Text = (Get-UiText 'История альбома' 'Album story')
+ $script:detailOpen = $true; $script:currentAlbum = $a; $libraryBar.Content = $null; $cards.Children.Clear(); $hint.Text = (Get-UiText 'История альбома' 'Album story')
  $back = New-Object Windows.Controls.Button
  $back.Content = if ($script:showHistory) { (Get-UiText '←  К истории оценок' '←  Back to ratings') } else { (Get-UiText '←  К списку' '←  Back to list') }
  $back.Foreground = '#DCAD69'
@@ -559,7 +563,7 @@ function Update-Cards {
  $script:lastRendered = (Get-Item -LiteralPath $path).LastWriteTimeUtc
  try {
  $items = (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).albums
- $cards.Children.Clear()
+ $libraryBar.Content = $null; $cards.Children.Clear()
  $hint.Text = if ($script:showHistory) { (Get-UiText 'История оценок' 'Rating history') } else { $script:preferences.genres -replace ',\s*', ' · ' }
  if ($script:showHistory) {
   $back = New-Object Windows.Controls.Button

@@ -131,6 +131,7 @@ function Add-LibraryControls {
  [Windows.Controls.DockPanel]::SetDock($views,'Right')
  $change = {
   param($sender,$eventArgs)
+  $scroll.ScrollToTop()
   $script:preferences.compact = $sender.Tag
   $script:preferences | ConvertTo-Json | Set-Content $settingsPath -Encoding UTF8
   $script:page = 0
@@ -169,13 +170,13 @@ function Add-LibraryControls {
   }
   [void]$actions.Children.Add($tab)
  }
- [void]$cards.Children.Add($actions)
+ $libraryBar.Content = $actions
 }
 function Show-SingleCard {
- $total = $cards.Children.Count - 1
+ $total = $cards.Children.Count
  $script:page = (($script:page % $total) + $total) % $total
- $album = $cards.Children[1 + $script:page].Tag
- while ($cards.Children.Count -gt 1) { $cards.Children.RemoveAt(1) }
+ $album = $cards.Children[$script:page].Tag
+ $cards.Children.Clear()
  $nav = New-Object Windows.Controls.DockPanel
  if ($total -gt 1) {
   $prev = New-LibraryIcon (Get-UiText 'Предыдущий альбом' 'Previous album') 'M12,2 L5,9 L12,16' { $script:page--; Update-Cards }

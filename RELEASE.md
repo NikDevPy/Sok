@@ -1,9 +1,5 @@
 ## Русский
-- Проверка обновлений запрашивает свежий номер версии даже сразу после публикации.
-- В настройках появились номер версии, проверка обновлений и список изменений.
-- В истории подсказка «Поиск» теперь внутри поля. Фильтр работает сразу при вводе.
+- Переключатели «Список» и «По одной» остаются на месте при смене вида. Вкладки и кнопки доступны даже при прокрутке списка.
 
 ## English
-- Update checks bypass cached version numbers immediately after a release.
-- Settings now show the installed version, a manual update check and release notes.
-- History now has a compact search field with an inline hint. Results filter as you type.
+- The list and single-album buttons stay in place when you switch views. Tabs and view controls remain visible as you scroll.
