@@ -12,7 +12,7 @@ function Read-ReleaseText($url) {
 try {
  $widget = Get-Process -Id $WidgetId
  $installed = [version](Get-Content "$root\VERSION" -Raw).Trim()
- $tag = (Read-ReleaseText "$base/latest/download/VERSION").Trim()
+ $tag = (Read-ReleaseText "$base/latest/download/VERSION?check=$([DateTime]::UtcNow.Ticks)").Trim()
  if ($tag -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }
  if ([version]$tag -le $installed) { return }
  $url = "$base/download/v$tag"
