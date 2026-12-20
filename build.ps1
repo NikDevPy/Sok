@@ -2,7 +2,7 @@
 $out = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path $out 'Sok'
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$files = 'widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
+$files = 'Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
 foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }

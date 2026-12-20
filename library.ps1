@@ -38,7 +38,7 @@ function Get-StyleNames($album) {
 function Get-PreferencesSummary {
  $latestRatings = @(Read-Ratings | Group-Object artist,title | ForEach-Object { $_.Group[-1] })
  $script:favorites = @($latestRatings | Where-Object rating -ge 7 | Sort-Object rating -Descending)
- if (-not $script:favorites.Count) { return 'Оцените альбомы, чтобы уточнить рекомендации.' }
+ if (-not $script:favorites.Count) { return (Get-UiText 'Оцените альбомы, чтобы уточнить рекомендации.' 'Rate albums to refine your recommendations.') }
  $catalog = (Get-Content $path -Raw -Encoding UTF8 | ConvertFrom-Json).albums
  $lines = foreach ($favorite in $script:favorites) {
   $record = $catalog | Where-Object { $_.artist -eq $favorite.artist -and $_.title -eq $favorite.title } | Select-Object -First 1
@@ -64,14 +64,14 @@ function Show-Reason($album) {
 }
 function Add-DiscoverySettings {
  $modeTitle = New-Object Windows.Controls.TextBlock
- $modeTitle.Text = 'Режим открытия'
+ $modeTitle.Text = (Get-UiText 'Режим открытия' 'Discovery mode')
  $modeTitle.FontWeight = 'SemiBold'
  $modeTitle.Foreground = '#E2D9CB'
  [void]$cards.Children.Add($modeTitle)
  $mode = New-Object Windows.Controls.ComboBox
  $mode.Style = $window.FindResource('ModelPicker')
  $mode.Margin = '0,8,0,18'
- $mode.ItemsSource = @('Ближе к моему вкусу','Баланс','Эксперименты')
+ $mode.ItemsSource = @((Get-UiText 'Ближе к моему вкусу' 'Close to my taste'),(Get-UiText 'Баланс' 'Balanced'),(Get-UiText 'Эксперименты' 'Experimental'))
  $mode.SelectedIndex = $script:preferences.discovery
  $mode.Add_SelectionChanged({
   param($sender,$eventArgs)
@@ -80,7 +80,7 @@ function Add-DiscoverySettings {
  })
  [void]$cards.Children.Add($mode)
  $summary = Get-PreferencesSummary
- Add-Note 'Мои вкусы'
+ Add-Note (Get-UiText 'Мои вкусы' 'My taste')
  $genres = New-Object Windows.Controls.TextBlock
  $genres.Text = ($summary -split "`n")[0]
  $genres.TextWrapping = 'Wrap'
@@ -136,15 +136,16 @@ function Add-LibraryControls {
   $script:page = 0
   Update-Cards
  }
- $list = New-LibraryIcon 'Список' 'M2,4 H4 M6,4 H16 M2,9 H4 M6,9 H16 M2,14 H4 M6,14 H16' $change (-not $script:preferences.compact)
- $single = New-LibraryIcon 'По одной' 'M3,2 H15 V13 H3 Z M5,16 H13' $change $script:preferences.compact
+ $list = New-LibraryIcon (Get-UiText 'Список' 'List') 'M2,4 H4 M6,4 H16 M2,9 H4 M6,9 H16 M2,14 H4 M6,14 H16' $change (-not $script:preferences.compact)
+ $single = New-LibraryIcon (Get-UiText 'По одной' 'One at a time') 'M3,2 H15 V13 H3 Z M5,16 H13' $change $script:preferences.compact
  $list.Tag = $false
+ $list.Margin = '0,0,7,0'
  $single.Tag = $true
  [void]$views.Children.Add($list)
  [void]$views.Children.Add($single)
  [void]$actions.Children.Add($views)
  foreach ($later in @($false,$true)) {
-  $text = if ($later) { "На потом  $(@($script:library.later).Count)" } else { 'Новинки' }
+  $text = if ($later) { (Get-UiText 'На потом' 'Later') + "  $(@($script:library.later).Count)" } else { (Get-UiText 'Новинки' 'New') }
   $tab = New-ActionButton $text {
    param($sender,$eventArgs)
    $script:laterView = $sender.Tag
@@ -152,6 +153,8 @@ function Add-LibraryControls {
    Update-Cards
   }
   $tab.Tag = $later
+  $tab.Template = $window.FindResource('LibraryTab')
+  $tab.BorderBrush = 'Transparent'
   $tab.Margin = '0,0,10,0'
   $tab.Padding = '2,5'
   $tab.FontSize = 11
@@ -175,8 +178,8 @@ function Show-SingleCard {
  while ($cards.Children.Count -gt 1) { $cards.Children.RemoveAt(1) }
  $nav = New-Object Windows.Controls.DockPanel
  if ($total -gt 1) {
-  $prev = New-LibraryIcon 'Предыдущий альбом' 'M12,2 L5,9 L12,16' { $script:page--; Update-Cards }
-  $next = New-LibraryIcon 'Следующий альбом' 'M6,2 L13,9 L6,16' { $script:page++; Update-Cards }
+  $prev = New-LibraryIcon (Get-UiText 'Предыдущий альбом' 'Previous album') 'M12,2 L5,9 L12,16' { $script:page--; Update-Cards }
+  $next = New-LibraryIcon (Get-UiText 'Следующий альбом' 'Next album') 'M6,2 L13,9 L6,16' { $script:page++; Update-Cards }
   [Windows.Controls.DockPanel]::SetDock($next,'Right')
   [void]$nav.Children.Add($prev)
   [void]$nav.Children.Add($next)
@@ -194,7 +197,7 @@ function Show-SingleCard {
  $open.Padding = '0'
  $open.BorderThickness = '0'
  $open.Margin = '0'
- $open.ToolTip = 'Открыть альбом'
+ $open.ToolTip = (Get-UiText 'Открыть альбом' 'Open album')
  $open.Tag = $album
  $open.HorizontalAlignment = 'Center'
  [void]$nav.Children.Add($open)
@@ -226,7 +229,7 @@ function Stop-AlbumPlayer {
   [void]$playerDock.Children.Remove($script:player)
   $script:player.Dispose()
   $script:player = $null
-  if ($script:playButton) { $script:playButton.Content = '▶ Слушать здесь' }
+  if ($script:playButton) { $script:playButton.Content = (Get-UiText '▶ Слушать здесь' '▶ Play here') }
  }
 }
 function Start-AlbumPlayer($sender) {
@@ -252,11 +255,11 @@ function Start-AlbumPlayer($sender) {
   $browser.CreationProperties.UserDataFolder = Join-Path $env:LOCALAPPDATA 'FridayRecords\Player'
   $browser.Add_CoreWebView2InitializationCompleted({
    param($view,$eventArgs)
-   if (-not $eventArgs.IsSuccess) { Stop-AlbumPlayer; $script:playButton.Content = 'Откройте на YouTube'; return }
+   if (-not $eventArgs.IsSuccess) { Stop-AlbumPlayer; $script:playButton.Content = (Get-UiText 'Откройте на YouTube' 'Open on YouTube'); return }
    $view.Add_WebMessageReceived({
     param($source,$message)
     if ($message.Source -like 'https://sok.example/*' -and $message.TryGetWebMessageAsString() -eq 'unavailable') {
-     $nowPlaying.Text = 'Недоступно · Открыть на YouTube ↗'
+     $nowPlaying.Text = (Get-UiText 'Недоступно · Открыть на YouTube ↗' 'Unavailable · Open on YouTube ↗')
     }
    })
    $view.CoreWebView2.SetVirtualHostNameToFolderMapping('sok.example',(Join-Path $PSScriptRoot 'player'),'DenyCors')
@@ -264,10 +267,10 @@ function Start-AlbumPlayer($sender) {
   })
   [void]$playerDock.Children.Add($browser)
   [void]$browser.EnsureCoreWebView2Async($null)
-  $sender.Content = '■ Закрыть плеер'
+  $sender.Content = (Get-UiText '■ Закрыть плеер' '■ Close player')
  } catch {
   Stop-AlbumPlayer
-  $sender.Content = 'Плеер недоступен'
+  $sender.Content = (Get-UiText 'Плеер недоступен' 'Player unavailable')
   $sender.IsEnabled = $false
  }
 }
@@ -279,17 +282,17 @@ function Add-ListeningControls($album) {
    $meta = Invoke-RestMethod ('https://www.youtube.com/oembed?format=json&url='+[uri]::EscapeDataString($link.url)) -TimeoutSec 4 -ErrorAction Stop
    if (-not $meta.title) { continue }
   } catch { continue }
-  $play = New-ActionButton '▶ Слушать здесь' { param($sender,$eventArgs) Start-AlbumPlayer $sender }
+  $play = New-ActionButton (Get-UiText '▶ Слушать здесь' '▶ Play here') { param($sender,$eventArgs) Start-AlbumPlayer $sender }
   $play.Tag = $video
   if ($script:player -and $script:player.Tag -eq $video) {
    $script:playButton = $play
-   $play.Content = '■ Закрыть плеер'
+   $play.Content = (Get-UiText '■ Закрыть плеер' '■ Close player')
   }
   [void]$cards.Children.Add($play)
-  $external = New-ActionButton 'Открыть на YouTube ↗' { param($sender,$eventArgs) Start-Process $sender.Tag }
+  $external = New-ActionButton (Get-UiText 'Открыть на YouTube ↗' 'Open on YouTube ↗') { param($sender,$eventArgs) Start-Process $sender.Tag }
   $external.Tag = $link.url
   [void]$cards.Children.Add($external)
   return
  }
- Add-Note 'Сейчас ссылка недоступна'
+ Add-Note (Get-UiText 'Сейчас ссылка недоступна' 'Link currently unavailable')
 }

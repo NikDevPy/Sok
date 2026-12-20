@@ -94,6 +94,9 @@ $known
 Последние оценки по альбомам:
 $taste
 "@
+  if ($prefs.language -eq 'en') {
+   $prompt = $prompt.Replace('по-русски','на английском') + "`nWrite genre, traits, production, reason and story in English."
+  }
   $exe = $null
   # Explorer does not inherit the Codex desktop process PATH.
   if (Get-Command Get-AppxPackage -ErrorAction SilentlyContinue) {

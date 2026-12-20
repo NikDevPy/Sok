@@ -45,6 +45,7 @@ function Send-Behind {
 }
 $panel = New-Object Windows.Controls.StackPanel; $panel.Margin = '22'
 $window.Title = 'Сок'
+$window.Icon = [Windows.Media.Imaging.BitmapFrame]::Create([uri](Join-Path $PSScriptRoot 'Sok.ico'))
 $header = New-Object Windows.Controls.DockPanel
 $header.Margin = '0,0,0,8'
 $gear = New-Object Windows.Controls.Button
@@ -162,6 +163,26 @@ foreach ($control in @($add,$gear,$historyButton)) {
 }
 [xml]$styleXml = @'
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Style TargetType="TextBox">
+  <Setter Property="CaretBrush" Value="#F1BE74"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+   <Border Name="Shell" Background="{TemplateBinding Background}" CornerRadius="7" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
+    <ScrollViewer Name="PART_ContentHost" Focusable="False"/>
+   </Border>
+   <ControlTemplate.Triggers>
+    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#AA9065"/></Trigger>
+    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#F1BE74"/></Trigger>
+   </ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <ControlTemplate x:Key="LibraryTab" TargetType="Button">
+  <Border Background="Transparent" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,0,0,2" Padding="{TemplateBinding Padding}">
+   <ContentPresenter VerticalAlignment="Center"/>
+  </Border>
+  <ControlTemplate.Triggers>
+   <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#FFE1AC"/></Trigger>
+  </ControlTemplate.Triggers>
+ </ControlTemplate>
  <Style x:Key="SettingSlider" TargetType="Slider">
   <Setter Property="Height" Value="24"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Slider">
@@ -307,6 +328,7 @@ $script:preferences = @{ text = 100; scale = 100; model = 'gpt-6.2-sol'; compact
 try {
  if (Test-Path -LiteralPath $settingsPath) {
   $saved = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
+  if ($saved.language -eq 'en') { $script:preferences.language = 'en' }
   if ($saved.genres) { $script:preferences.genres = $saved.genres }
   if ($saved.depth -in 0,1,2) { $script:preferences.depth = [int]$saved.depth }
   $script:preferences.compact = [bool]$saved.compact
@@ -337,17 +359,18 @@ function Show-Settings {
  $hint.Foreground = '#BDB5A6'
  $script:detailOpen = $true
  $cards.Children.Clear()
- $hint.Text = 'Настройки'
+ $hint.Text = (Get-UiText 'Настройки' 'Settings')
  $back = New-Object Windows.Controls.Button
- $back.Content = '←  К списку'
+ $back.Content = (Get-UiText '←  К списку' '←  Back to list')
  $back.Foreground = '#DCAD69'
  $back.HorizontalAlignment = 'Left'
  $back.Margin = '0,0,0,16'
  $back.Add_Click({ Show-Collection $false })
  $cards.Children.Add($back) | Out-Null
+ Add-LanguagePicker
  foreach ($key in @('text','scale')) {
   $label = New-Object Windows.Controls.TextBlock
-  $name = if ($key -eq 'text') { 'Размер текста' } else { 'Масштаб виджета' }
+  $name = if ($key -eq 'text') { (Get-UiText 'Размер текста' 'Text size') } else { (Get-UiText 'Масштаб виджета' 'Widget scale') }
   $label.Text = "$name · $($script:preferences[$key])%"
   $label.Foreground = '#E2D9CB'
   $label.FontWeight = 'SemiBold'
@@ -373,7 +396,7 @@ function Show-Settings {
   $cards.Children.Add($slider) | Out-Null
  }
  $modelLabel = New-Object Windows.Controls.TextBlock
- $modelLabel.Text = 'Модель поиска'
+ $modelLabel.Text = (Get-UiText 'Модель поиска' 'Search model')
  $modelLabel.FontWeight = 'SemiBold'
  $modelLabel.Foreground = '#E2D9CB'
  $cards.Children.Add($modelLabel) | Out-Null
@@ -410,9 +433,9 @@ function Show-Album($a) {
   $script:library.seen = @($script:library.seen) + $key
   Save-Library
  }
- $script:detailOpen = $true; $script:currentAlbum = $a; $cards.Children.Clear(); $hint.Text = 'История альбома'
+ $script:detailOpen = $true; $script:currentAlbum = $a; $cards.Children.Clear(); $hint.Text = (Get-UiText 'История альбома' 'Album story')
  $back = New-Object Windows.Controls.Button
- $back.Content = if ($script:showHistory) { '←  К истории оценок' } else { '←  К списку' }
+ $back.Content = if ($script:showHistory) { (Get-UiText '←  К истории оценок' '←  Back to ratings') } else { (Get-UiText '←  К списку' '←  Back to list') }
  $back.Foreground = '#DCAD69'
  $back.HorizontalAlignment = 'Left'
  $back.Margin = '0,0,0,14'
@@ -427,9 +450,9 @@ function Show-Album($a) {
  Set-CoverAccent $art
  $h=New-Object Windows.Controls.TextBlock; $h.Text="$($a.artist)`n$($a.title)"; $h.FontSize=20; $h.FontFamily='Georgia'; $h.TextWrapping='Wrap'; $h.Margin='0,0,0,12'; $cards.Children.Add($h) | Out-Null
  Add-ListeningControls $a
- [void]$cards.Children.Add((New-ActionButton 'Ещё такое' {Start-Discovery 'similar'}))
+ [void]$cards.Children.Add((New-ActionButton (Get-UiText 'Ещё такое' 'More like this') {Start-Discovery 'similar'}))
  if (-not $script:showHistory) {
-  $laterLabel = if ($script:library.later -contains $key) { 'Вернуть в новинки' } else { 'Отложить' }
+  $laterLabel = if ($script:library.later -contains $key) { (Get-UiText 'Вернуть в новинки' 'Move back to New') } else { (Get-UiText 'Отложить' 'Save for later') }
   $later = New-ActionButton $laterLabel {
    $id = Get-AlbumKey $script:currentAlbum
    if ($script:library.later -contains $id) {
@@ -443,39 +466,39 @@ function Show-Album($a) {
  Show-Reason $a
  $story=New-Object Windows.Controls.TextBlock; $story.Text=$a.story; $story.FontSize=13; $story.LineHeight=20; $story.TextWrapping='Wrap'; $story.Margin='0,0,0,16'; $cards.Children.Add($story) | Out-Null
  $ear = New-Object Windows.Controls.Expander
- $ear.Header = 'Продюсерский слух'
+ $ear.Header = (Get-UiText 'Продюсерский слух' 'Producer notes')
  $ear.Foreground = '#DCAD69'
  $ear.Margin = '0,0,0,14'
  $tip = New-Object Windows.Controls.TextBlock
  $tip.TextWrapping = 'Wrap'
  $tip.Foreground = '#E2D9CB'
  $tip.Text = if ($a.production) { $a.production }
- elseif ($a.genre -match 'dub|даб|регги|reggae') { 'В Ableton отправьте короткий аккорд на Return с Echo. Автоматизируйте посыл только на последнюю долю и срежьте низ в повторах. Сравните с паузами баса в записи.' }
- elseif ($a.genre -match 'jungle|джангл|брейк') { 'Сравните, где снейр опережает сетку. Нарежьте свой брейк в Simpler и сместите тихие удары на несколько миллисекунд, сохраняя основные акценты.' }
- else { 'Проследите, где бас и бочка расходятся по времени. В Ableton запишите двухтактовую вариацию и сравните исходный грув с жёсткой квантизацией.' }
+ elseif ($a.genre -match 'dub|даб|регги|reggae') { (Get-UiText 'В Ableton отправьте короткий аккорд на Return с Echo. Автоматизируйте посыл только на последнюю долю и срежьте низ в повторах. Сравните с паузами баса в записи.' 'In Ableton, send a chord to an Echo return on the last beat and filter out the low end. Listen for gaps in the bass line.') }
+ elseif ($a.genre -match 'jungle|джангл|брейк') { (Get-UiText 'Сравните, где снейр опережает сетку. Нарежьте свой брейк в Simpler и сместите тихие удары на несколько миллисекунд, сохраняя основные акценты.' 'Slice a break in Simpler. Move the quiet notes a few milliseconds while keeping the main accents in place.') }
+ else { (Get-UiText 'Проследите, где бас и бочка расходятся по времени. В Ableton запишите двухтактовую вариацию и сравните исходный грув с жёсткой квантизацией.' 'Listen for the timing of the bass and kick. Compare your two-bar groove with a quantized version in Ableton.') }
  $ear.Content = $tip
  [void]$cards.Children.Add($ear)
  if ($a.source -match '^https://[^\s]+$') {
-  $sourceButton = New-ActionButton 'Источник ↗' {param($sender,$eventArgs) Start-Process $sender.Tag}
+  $sourceButton = New-ActionButton (Get-UiText 'Источник ↗' 'Source ↗') {param($sender,$eventArgs) Start-Process $sender.Tag}
   $sourceButton.Tag = $a.source
   [void]$cards.Children.Add($sourceButton)
  }
  $script:dislike = New-Object Windows.Controls.ComboBox
  $script:dislike.Style = $window.FindResource('ModelPicker')
- $script:dislike.ItemsSource = @('Причина низкой оценки (до 5)','Слишком попсово','Однообразно','Похоже на ИИ','Не мой звук')
+ $script:dislike.ItemsSource = @((Get-UiText 'Причина низкой оценки (до 5)' 'Reason for rating 5 or below'),(Get-UiText 'Слишком попсово' 'Too pop'),(Get-UiText 'Однообразно' 'Repetitive'),(Get-UiText 'Похоже на ИИ' 'Sounds AI-generated'),(Get-UiText 'Не мой звук' 'Not my sound'))
  $script:dislike.SelectedIndex = 0
  $script:dislike.Margin = '0,0,0,8'
  [void]$cards.Children.Add($script:dislike)
- $caption=New-Object Windows.Controls.TextBlock; $caption.Text='Ваша оценка: 1–10'; $caption.Margin='0,0,0,6'; $cards.Children.Add($caption) | Out-Null
+ $caption=New-Object Windows.Controls.TextBlock; $caption.Text=(Get-UiText 'Ваша оценка: 1–10' 'Your rating: 1–10'); $caption.Margin='0,0,0,6'; $cards.Children.Add($caption) | Out-Null
  $stars=New-Object Windows.Controls.WrapPanel; $stars.Margin='0,0,0,10'
  foreach ($n in 1..10) {
   $s = New-Object Windows.Controls.Button
   $s.Style = $window.FindResource('StarButton')
   $s.Content = '☆'
   $s.Tag = $n
-  $s.ToolTip = "$n из 10"
+  $s.ToolTip = (Get-UiText "$n из 10" "$n of 10")
   $s.FontSize = 20
-  [Windows.Automation.AutomationProperties]::SetName($s, "$n из 10")
+  [Windows.Automation.AutomationProperties]::SetName($s, (Get-UiText "$n из 10" "$n of 10"))
   $s.Add_MouseEnter({
    param($sender,$eventArgs)
    foreach ($star in $sender.Parent.Children) {
@@ -492,7 +515,7 @@ function Show-Album($a) {
  })
  $cards.Children.Add($stars) | Out-Null
  $hist=New-Object Windows.Controls.TextBlock; $hist.TextWrapping='Wrap'; $hist.Margin='0,0,0,16'
- try { $entries=@(Read-Ratings | Where-Object { $_.artist -eq $a.artist -and $_.title -eq $a.title }); $hist.Text=if($entries.Count){ 'История: '+(($entries | ForEach-Object { "$($_.date) — $($_.rating)/10" }) -join '; ') } else {'Оценок пока нет'} } catch {$hist.Text=$_.Exception.Message}; $cards.Children.Add($hist) | Out-Null
+ try { $entries=@(Read-Ratings | Where-Object { $_.artist -eq $a.artist -and $_.title -eq $a.title }); $hist.Text=if($entries.Count){ (Get-UiText 'История: ' 'History: ')+(($entries | ForEach-Object { "$($_.date) — $($_.rating)/10" }) -join '; ') } else {(Get-UiText 'Оценок пока нет' 'No ratings yet')} } catch {$hist.Text=$_.Exception.Message}; $cards.Children.Add($hist) | Out-Null
  Set-TextScale $layout
  $scroll.ScrollToTop()
 }
@@ -512,7 +535,7 @@ function Save-Rating($value) {
   $script:library.later = @($script:library.later | Where-Object { $_ -ne $id })
   Save-Library
   Show-Collection $true
- } catch { [Windows.MessageBox]::Show('Не удалось сохранить оценку: '+$_.Exception.Message) | Out-Null }
+ } catch { [Windows.MessageBox]::Show((Get-UiText 'Не удалось сохранить оценку: ' 'Could not save rating: ')+$_.Exception.Message) | Out-Null }
 }
 function Update-Cards {
  $script:activeArt = $null
@@ -521,10 +544,10 @@ function Update-Cards {
  try {
  $items = (Get-Content -LiteralPath $path -Raw -Encoding UTF8 | ConvertFrom-Json).albums
  $cards.Children.Clear()
- $hint.Text = if ($script:showHistory) { 'История оценок' } else { $script:preferences.genres -replace ',\s*', ' · ' }
+ $hint.Text = if ($script:showHistory) { (Get-UiText 'История оценок' 'Rating history') } else { $script:preferences.genres -replace ',\s*', ' · ' }
  if ($script:showHistory) {
   $back = New-Object Windows.Controls.Button
-  $back.Content = '←  К списку'
+  $back.Content = (Get-UiText '←  К списку' '←  Back to list')
   $back.HorizontalAlignment = 'Left'
   $back.Foreground = '#DCAD69'
   $back.Margin = '0,0,0,10'
@@ -553,10 +576,6 @@ function Update-Cards {
  if (-not $script:showHistory -and $fullRelease.Count -eq 0) { continue }
  $last = $ratings | Where-Object { $_.artist -eq $album.artist -and $_.title -eq $album.title } | Select-Object -Last 1
  if ([bool]$last -ne $script:showHistory) { continue }
- if ($script:showHistory -and $script:historyQuery) {
-  $fields = "$($album.artist) $($album.title) $($album.genre) $($album.year) $($album.story) $($last.rating)/10"
-  if ($script:historyQuery.Trim() -split '\s+' | Where-Object { $fields -notmatch [regex]::Escape($_) }) { continue }
- }
  $key = Get-AlbumKey $album
  if (-not $script:showHistory -and (($script:library.later -contains $key) -ne $script:laterView)) { continue }
  $visibleCount++
@@ -594,19 +613,23 @@ function Update-Cards {
  $button.Content = $row
  $button.Add_Click({ param($sender,$eventArgs) Show-Album $sender.Tag })
  $cards.Children.Add($button) | Out-Null
+ if ($script:showHistory) {
+  $script:filterRows += @{ control=$button; text="$($album.artist) $($album.title) $($album.genre) $($album.year) $($album.story) $($last.rating)/10" }
  }
+ }
+ if ($script:showHistory -and $visibleCount) { Update-HistoryMatches }
  if ($visibleCount -and $script:preferences.compact -and -not $script:showHistory) { Show-SingleCard }
  if ($visibleCount -eq 0) {
   $empty = New-Object Windows.Controls.TextBlock
-  $empty.Text = if ($script:showHistory) { 'Пока нет оценок.' } else { 'Пока нет альбомов с подтверждённым бесплатным прослушиванием.' }
+  $empty.Text = if ($script:showHistory) { (Get-UiText 'Пока нет оценок.' 'No ratings yet.') } else { (Get-UiText 'Пока нет альбомов с подтверждённым бесплатным прослушиванием.' 'No confirmed free albums yet.') }
   $empty.TextWrapping = 'Wrap'
-  if ($script:laterView) { $empty.Text = 'Пока нет отложенных альбомов.' }
-  if ($script:showHistory -and $script:historyQuery) { $empty.Text = 'Совпадений нет.' }
+  if ($script:laterView) { $empty.Text = (Get-UiText 'Пока нет отложенных альбомов.' 'No albums saved for later.') }
   $cards.Children.Add($empty) | Out-Null
  }
- } catch { $hint.Text = 'Не удалось прочитать подборку.' }
+ } catch { $hint.Text = (Get-UiText 'Не удалось прочитать подборку.' 'Could not load albums.') }
  Set-TextScale $layout
 }
+Set-HeaderLanguage
 Apply-Preferences
 Update-Cards
 $timer = New-Object Windows.Threading.DispatcherTimer
@@ -635,6 +658,9 @@ $timer.Add_Tick({
   $line = [IO.File]::ReadAllText($statusPath).Trim() -replace '^gpt-[a-z0-9.-]+\s*·\s*', ''
   if (-not $line) { return }
   if ($line -match '^Добавлено: (\d+)') { $line = "Найдено: $($Matches[1]) · Новинки в начале списка" }
+  if ($script:preferences.language -eq 'en') {
+   $line = $line -replace '^Найдено: (\d+).*','Added $1 · Newest first' -replace 'Ищу альбомы','Finding albums' -replace 'Сверяю релизы','Checking releases' -replace 'Подключаюсь','Connecting' -replace 'Запускаю Codex CLI','Starting Codex CLI' -replace 'Проверяю ссылки на YouTube','Checking YouTube links' -replace 'Проверяю ссылку','Checking link' -replace 'Найдено:','Found:' -replace 'Поиск не нашёл новых альбомов','No new albums found' -replace 'Нет новых подходящих ссылок','No new links found' -replace 'Ошибка поиска','Search error' -replace 'Не удалось проверить ссылки YouTube','Could not verify YouTube links'
+  }
   $searchStatus.Text = $line
   $searchStatus.ToolTip = $line
   $searchStatus.Visibility = 'Visible'
