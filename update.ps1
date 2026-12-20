@@ -4,6 +4,14 @@ $root = $PSScriptRoot
 $base = 'https://github.com/NikDevPy/Sok/releases'
 $folder = Join-Path $env:TEMP ("Sok-" + [guid]::NewGuid())
 $restart = $false
+function Get-SetupHash($path) {
+ $sha = [Security.Cryptography.SHA256]::Create()
+ try {
+  $stream = [IO.File]::OpenRead($path)
+  try { return [BitConverter]::ToString($sha.ComputeHash($stream)).Replace('-','') }
+  finally { $stream.Dispose() }
+ } finally { $sha.Dispose() }
+}
 function Read-ReleaseText($url) {
  $data = (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 20).Content
  if ($data -is [byte[]]) { return [Text.Encoding]::ASCII.GetString($data) }
@@ -28,13 +36,13 @@ try {
  $exe = "$folder\Sok-Setup.exe"
  $ProgressPreference = 'SilentlyContinue'
  Invoke-WebRequest "$url/Sok-Setup.exe" -OutFile $exe -UseBasicParsing -TimeoutSec 150
- if ((Get-FileHash $exe).Hash -ne $expected) { throw 'Invalid checksum' }
+ if ((Get-SetupHash $exe) -ne $expected) { throw 'Invalid checksum' }
  $ready = [Threading.EventWaitHandle]::OpenExisting("Local\Sok.Update.$WidgetId")
  $ready.Set() | Out-Null
  $ready.Dispose()
  $widget.WaitForExit()
  $restart = $true
- if ((Get-FileHash $exe).Hash -ne $expected) { throw 'Setup changed while waiting' }
+ if ((Get-SetupHash $exe) -ne $expected) { throw 'Setup changed while waiting' }
  $setup = Start-Process $exe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1 /DIR=""$root""" -WindowStyle Hidden -PassThru -Wait
  if ($setup.ExitCode -ne 0) { throw "Setup exit $($setup.ExitCode)" }
 } catch {
