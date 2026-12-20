@@ -1,0 +1,17 @@
+name: Windows release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./build.ps1
+        shell: pwsh
+      - run: gh release create "$env:GITHUB_REF_NAME" dist/Sok-Windows-x64.zip --verify-tag --title "Сок $env:GITHUB_REF_NAME" --notes "Windows x64. Распакуйте ZIP и запустите Install.cmd. Инструкция в README.md."
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}

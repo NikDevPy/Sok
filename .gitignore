@@ -1,0 +1,9 @@
+*.json
+*.log
+*.bak
+*.dll
+*.tmp
+*.zip
+*.txt
+dist/
+*.before-repair

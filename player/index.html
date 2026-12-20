@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8">
+<style>body{margin:0;background:#181713}iframe{width:100%;height:100vh;border:0;display:block}</style>
+<iframe title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+const id = location.hash.slice(1);
+const test = location.search === '?test';
+const frame = document.querySelector('iframe');
+frame.id = 'album';
+if (/^[\w-]{11}$/.test(id)) frame.src =
+  'https://www.youtube-nocookie.com/embed/' + id +
+  '?playsinline=1&enablejsapi=1&start=' + (Number(localStorage.getItem(id)) || 0) + '&origin=' + encodeURIComponent(location.origin) +
+  (test ? '&mute=1' : '&autoplay=1');
+function onYouTubeIframeAPIReady() {
+  const player = new YT.Player('album', {events: {
+    onReady({target}) {
+      function remember() {
+        const time = Math.floor(target.getCurrentTime());
+        if (time > 0) localStorage.setItem(id, target.getPlayerState() === 0 ? 0 : time);
+      }
+      setInterval(remember, 1000);
+      window.addEventListener('pagehide', remember);
+      if (test) {
+        target.mute();
+        target.playVideo();
+        setInterval(() => document.title = target.getPlayerState() + ':' + target.getCurrentTime(), 1000);
+      }
+    },
+    onError({data}) {
+      document.title = 'error ' + data;
+      window.chrome.webview.postMessage('unavailable');
+    }
+  }});
+}
+</script><script src="https://www.youtube.com/iframe_api"></script></html>
