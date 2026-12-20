@@ -176,10 +176,14 @@ foreach ($control in @($add,$gear,$historyButton)) {
   <Setter Property="CaretBrush" Value="#F1BE74"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
    <Border Name="Shell" Background="{TemplateBinding Background}" CornerRadius="7" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}" Padding="{TemplateBinding Padding}">
-    <ScrollViewer Name="PART_ContentHost" Focusable="False"/>
+    <Grid>
+     <TextBlock Name="Placeholder" Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" Foreground="#B9AE9A" Visibility="Collapsed" IsHitTestVisible="False" VerticalAlignment="Center"/>
+     <ScrollViewer Name="PART_ContentHost" Focusable="False"/>
+    </Grid>
    </Border>
    <ControlTemplate.Triggers>
     <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#AA9065"/></Trigger>
+    <Trigger Property="Text" Value=""><Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/></Trigger>
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Shell" Property="BorderBrush" Value="#F1BE74"/></Trigger>
    </ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
@@ -425,6 +429,7 @@ function Show-Settings {
  $cards.Children.Add($selector) | Out-Null
  Add-SearchOptions
  Add-DiscoverySettings
+ Add-UpdateSettings
  Set-TextScale $layout
  $scroll.ScrollToTop()
 }
@@ -655,13 +660,25 @@ $timer.Add_Tick({
   $handle = $null
   $busy = [Threading.Mutex]::TryOpenExisting('Local\FridayRecords.Search',[ref]$handle)
   if ($handle) { $handle.Dispose() }
-  if ($now -ge $script:nextCheck -and (!$script:checker -or $script:checker.HasExited)) {
+  if ($script:checker -and $script:checker.HasExited) {
+   $script:updateState = if ($script:checker.ExitCode -eq 0) { 'current' } else { 'error' }
+   $script:checker.Dispose()
+   $script:checker = $null
+   Sync-UpdateSettings
+  }
+  if ($now -ge $script:nextCheck -and !$script:checker) {
+   $script:updateState = 'checking'
    $script:nextCheck = $now.AddHours(6)
    try {
     $script:checker = Start-Process "$PSHOME\powershell.exe" -WindowStyle Hidden -PassThru -ArgumentList "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""$PSScriptRoot\update.ps1"" -WidgetId $PID" -ErrorAction Stop
-   } catch {}
+   } catch { $script:updateState = 'error' }
+   Sync-UpdateSettings
   }
-  if (!$busy -and $now -gt $script:launchUntil -and $playerDock.Visibility -ne 'Visible' -and !$window.IsMouseOver -and !$window.IsKeyboardFocusWithin -and $updateReady.WaitOne(0)) {
+  if ($script:updateState -eq 'checking' -and $updateReady.WaitOne(0)) {
+   $script:updateState = 'ready'
+   Sync-UpdateSettings
+  }
+  if (!$busy -and $now -gt $script:launchUntil -and $playerDock.Visibility -ne 'Visible' -and ($script:restartRequested -or (!$window.IsMouseOver -and (!$window.IsKeyboardFocusWithin -or !$window.IsActive))) -and $updateReady.WaitOne(0)) {
    $window.Close()
    return
   }

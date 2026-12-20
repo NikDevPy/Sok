@@ -1,7 +1,7 @@
 ﻿$ErrorActionPreference = 'Stop'
 $directory = Join-Path $env:LOCALAPPDATA 'Sok'
 New-Item -ItemType Directory -Force -Path $directory | Out-Null
-foreach ($file in 'VERSION','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','player','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','WebView2Loader.dll','WebView2-LICENSE.txt','README.md') {
+foreach ($file in 'VERSION','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','player','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.Wpf.dll','WebView2Loader.dll','WebView2-LICENSE.txt','README.md') {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $file) -Destination $directory -Recurse -Force
 }
 $catalog = Join-Path $directory 'albums.json'
@@ -16,4 +16,3 @@ foreach ($folder in 'Desktop','Startup') {
  $link.Save()
 }
 Start-Process -FilePath $link.TargetPath -ArgumentList $link.Arguments -WindowStyle Hidden
-

@@ -105,8 +105,9 @@ function Add-SearchOptions {
 }
 function Add-HistoryFilter {
  $script:filterRows = @()
- Add-Note (Get-UiText 'Исполнитель, жанр, год или оценка' 'Artist, genre, year or rating')
  $field = New-SearchField $script:historyQuery
+ $field.Tag = Get-UiText 'Поиск' 'Search'
+ [Windows.Automation.AutomationProperties]::SetName($field,$field.Tag)
  $field.ToolTip = (Get-UiText 'Например: даб 2026 8/10' 'Try dub 2026 8/10')
  $field.Add_TextChanged({
   param($sender,$eventArgs)
@@ -160,4 +161,66 @@ function Set-CoverAccent($image) {
    }
   }
  } catch { $hint.Foreground = '#BDB5A6' }
+}
+
+function Add-UpdateSettings {
+ $divider = New-Object Windows.Controls.Border
+ $divider.Height = 1
+ $divider.Background = '#443D30'
+ $divider.Margin = '0,10,0,16'
+ [void]$cards.Children.Add($divider)
+ $script:installedVersion = (Get-Content "$PSScriptRoot\VERSION" -Raw).Trim()
+ Add-Note ((Get-UiText 'Сок · версия ' 'Sok · version ') + $script:installedVersion)
+ $script:checkButton = New-ActionButton '' {
+  if ($script:updateState -eq 'ready') {
+   $script:restartRequested = $true
+   $script:checkButton.IsEnabled = $false
+   return
+  }
+  $script:nextCheck = [DateTime]::MinValue
+  $script:updateState = 'checking'
+  Sync-UpdateSettings
+ }
+ $script:checkButton.Margin = '0,0,0,10'
+ [void]$cards.Children.Add($script:checkButton)
+ foreach ($name in 'checkStatus','notesTitle','notesBody') {
+  $line = New-Object Windows.Controls.TextBlock
+  $line.TextWrapping = 'Wrap'
+  $line.Margin = '0,0,0,10'
+  $line.Foreground = if ($name -eq 'notesTitle') { '#DCAD69' } else { '#D4CDBC' }
+  Set-Variable -Name $name -Value $line -Scope Script
+  [void]$cards.Children.Add($line)
+ }
+ Sync-UpdateSettings
+}
+
+function Sync-UpdateSettings {
+ if (!$script:checkButton) { return }
+ $script:checkButton.IsEnabled = $script:updateState -ne 'checking'
+ $script:checkButton.Content = Get-UiText 'Проверить обновления' 'Check for updates'
+ $version = $script:installedVersion
+ $notes = "$PSScriptRoot\RELEASE.md"
+ $script:checkStatus.Text = switch ($script:updateState) {
+  'checking' { Get-UiText 'Проверяю GitHub…' 'Checking GitHub…' }
+  'current' { Get-UiText 'Установлена последняя версия' 'You''re up to date' }
+  'error' { Get-UiText 'Не удалось проверить или скачать обновление. Попробуйте ещё раз.' 'Couldn''t check or download the update. Try again.' }
+  'ready' {
+   $script:checkButton.Content = Get-UiText 'Установить и перезапустить' 'Install and restart'
+   if ((Test-Path "$PSScriptRoot\pending.txt") -and (Test-Path "$PSScriptRoot\pending.md")) {
+    $pending = (Get-Content "$PSScriptRoot\pending.txt" -Raw).Trim()
+    if ($pending -match '^\d+\.\d+\.\d+$' -and [version]$pending -gt [version]$version) {
+     $version = $pending
+     $notes = "$PSScriptRoot\pending.md"
+    }
+   }
+   Get-UiText 'Обновление готово. Дождитесь окончания поиска и закройте плеер.' 'Update ready. Finish searching and close the player first.'
+  }
+  default { '' }
+ }
+ $script:checkStatus.Visibility = if ($script:checkStatus.Text) { 'Visible' } else { 'Collapsed' }
+ $script:notesTitle.Text = (Get-UiText 'Что нового в ' 'What''s new in ') + $version
+ $parts = (Get-Content $notes -Raw -Encoding UTF8) -split '(?m)^## [^\r\n]+'
+ if ($parts.Count -eq 3) {
+  $script:notesBody.Text = (Get-UiText $parts[1] $parts[2]).Trim() -replace '(?m)^- ','•  '
+ }
 }

@@ -13,8 +13,14 @@ try {
  $widget = Get-Process -Id $WidgetId
  $installed = [version](Get-Content "$root\VERSION" -Raw).Trim()
  $tag = (Read-ReleaseText "$base/latest/download/VERSION").Trim()
- if ($tag -notmatch '^\d+\.\d+\.\d+$' -or [version]$tag -le $installed) { return }
+ if ($tag -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid release version' }
+ if ([version]$tag -le $installed) { return }
  $url = "$base/download/v$tag"
+ try {
+  Set-Content "$root\pending.txt" '' -Encoding ascii
+  Invoke-WebRequest "$url/RELEASE.md" -UseBasicParsing -TimeoutSec 10 -OutFile "$root\pending.md"
+  Set-Content "$root\pending.txt" $tag -Encoding ascii
+ } catch {}
  $sums = Read-ReleaseText "$url/SHA256SUMS.txt"
  if ($sums -notmatch '(?im)^([a-f0-9]{64})  Sok-Setup\.exe\r?$') { throw 'Missing setup checksum' }
  $expected = $Matches[1]
@@ -33,6 +39,7 @@ try {
  if ($setup.ExitCode -ne 0) { throw "Setup exit $($setup.ExitCode)" }
 } catch {
  Set-Content "$root\update.log" "$(Get-Date -Format s) $($_.Exception.Message)" -Encoding UTF8
+ exit 1
 } finally {
  if ($restart) { Start-Process "$env:WINDIR\System32\wscript.exe" -ArgumentList """$root\launch-widget.vbs""" -WindowStyle Hidden }
  if (Test-Path "$folder\Sok-Setup.exe") { Remove-Item -LiteralPath "$folder\Sok-Setup.exe" }

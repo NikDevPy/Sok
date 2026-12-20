@@ -2,7 +2,7 @@
 $out = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path $out ('payload-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$files = 'VERSION','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
+$files = 'VERSION','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
 foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }
