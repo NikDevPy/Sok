@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8">
 <style>body{margin:0;background:#181713}iframe{width:100%;height:100vh;border:0;display:block}</style>
+<link rel="stylesheet" href="deck.css">
+<body>
+<section id="deck">
+ <div id="altar"><canvas id="meter" width="440" height="100"></canvas>
+ <div id="readout"><div id="track"></div><div id="clock"></div></div></div>
+ <div id="rail"><button id="prev">❙◀</button><button id="toggle">▶</button><button id="next">▶❙</button><button id="list">☷</button></div>
+ <div id="drawer"></div>
+</section>
+<script src="deck.js"></script>
 <iframe title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <script>
 const id = location.hash.slice(1);
@@ -14,6 +23,7 @@ if (/^[\w-]{11}$/.test(id)) frame.src =
 function onYouTubeIframeAPIReady() {
   const player = new YT.Player('album', {events: {
     onReady({target}) {
+      if(window.attachAlbum)window.attachAlbum(target);
       function remember() {
         const time = Math.floor(target.getCurrentTime());
         if (time > 0) localStorage.setItem(id, target.getPlayerState() === 0 ? 0 : time);

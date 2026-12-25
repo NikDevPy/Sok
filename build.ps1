@@ -2,12 +2,28 @@
 $out = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path $out ('payload-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$files = 'VERSION','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
+$files = 'VERSION','skins.ps1','original.png','NAudio-LICENSE.md','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
 foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }
 New-Item -Path (Join-Path $stage 'player') -ItemType Directory -Force | Out-Null
-Copy-Item (Join-Path $PSScriptRoot 'player/index.html') (Join-Path $stage 'player/index.html') -Force
+foreach ($asset in 'index.html','deck.css','deck.js','crypt.png') {
+ Copy-Item "$PSScriptRoot/player/$asset" "$stage/player/$asset" -Force
+}
+$hashes = @{
+ core='794645DBFD30E4880663D52D9D9224D55C301FA54228FF623C95D572C7887347'
+ wasapi='C8396B8DBAB86A2619EDFD9158BEAF18C21CB86677099B5594950FD8651B9D1A'
+}
+foreach($n in 'Core','Wasapi'){
+ $pkg="naudio.$($n.ToLowerInvariant())"
+ $zip="$out/$pkg.zip"
+ Invoke-WebRequest "https://api.nuget.org/v3-flatcontainer/$pkg/2.2.1/$pkg.2.2.1.nupkg" -OutFile $zip
+ if ((Get-FileHash $zip).Hash -ne $hashes[$n]) { throw 'Invalid NAudio package' }
+ $archive=[IO.Compression.ZipFile]::OpenRead($zip)
+ $dll="NAudio.$n.dll"
+ try { [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("lib/netstandard2.0/$dll"),"$stage/$dll",$true) } finally { $archive.Dispose() }
+ $files += $dll
+}
 $package = Join-Path $out 'webview.zip'
 Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg' -OutFile $package
 $archive = [IO.Compression.ZipFile]::OpenRead($package)

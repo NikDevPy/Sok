@@ -1,9 +1,9 @@
 ## Русский
-- В мини-плеере стрелка назад возвращает к полному виджету.
-- Перетаскивайте окно за обложку, название или фон шапки. Положение сохраняется.
-- Высота мини-плеера подстраивается под содержимое и масштаб.
+- В настройках выбирайте Original или Winamp Epic. Выбор сохраняется.
+- В Winamp Epic плеер открывается в каменной крипте. Зелёный индикатор реагирует на уровень звука WebView2.
+- Выдвижной трек-лист читает таймкоды из описания YouTube. Нажмите на трек для перехода. Стрелка возвращает в библиотеку без остановки музыки.
 
 ## English
-- Use the back arrow to return to the full widget.
-- Drag the mini player by its cover, title or header background. The position is saved.
-- The mini player fits its content at the selected scale.
+- Pick Original or Winamp Epic in Settings. Your choice persists.
+- Winamp Epic opens a stone crypt player with a green WebView2 audio peak display.
+- The sliding track list follows timestamps from YouTube descriptions. Click a track to seek, or use the back arrow to browse while listening.

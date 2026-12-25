@@ -366,6 +366,7 @@ try {
  if (Test-Path -LiteralPath $settingsPath) {
   $saved = Get-Content -LiteralPath $settingsPath -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($saved.language -in 'ru','en') { $script:preferences.language = $saved.language }
+  if ($saved.skin -eq 'epic') { $script:preferences.skin = 'epic' }
   if ($saved.genres) { $script:preferences.genres = $saved.genres }
   if ($saved.depth -in 0,1,2) { $script:preferences.depth = [int]$saved.depth }
   $script:preferences.compact = [bool]$saved.compact
@@ -376,7 +377,16 @@ try {
   }
  }
 } catch {}
+. (Join-Path $PSScriptRoot 'skins.ps1')
 function Set-TextScale($node) {
+ if ($script:epic -and ($node -is [Windows.Controls.TextBlock] -or $node -is [Windows.Controls.Button] -or $node -is [Windows.Controls.TextBox])) {
+  foreach($prop in 'Foreground','Background'){
+   if($node.$prop -is [Windows.Media.SolidColorBrush]){
+    $key=$node.$prop.ToString().Replace('#FF','#')
+    if($script:emerald.ContainsKey($key)){$node.$prop=$script:emerald[$key]}
+   }
+  }
+ }
  if ($node -isnot [Windows.DependencyObject]) { return }
  if ($node -is [Windows.Controls.TextBlock] -or $node -is [Windows.Controls.Button]) {
   if ($null -eq $node.Resources['BaseFontSize']) { $node.Resources['BaseFontSize'] = $node.FontSize }
@@ -404,6 +414,7 @@ function Show-Settings {
  $back.Margin = '0,0,0,16'
  $back.Add_Click({ Show-Collection $false })
  $cards.Children.Add($back) | Out-Null
+ Add-SkinPicker
  Add-LanguagePicker
  foreach ($key in @('text','scale')) {
   $label = New-Object Windows.Controls.TextBlock
@@ -668,6 +679,7 @@ function Update-Cards {
  Set-TextScale $layout
 }
 Set-HeaderLanguage
+Set-Skin
 Apply-Preferences
 Update-Cards
 $timer = New-Object Windows.Threading.DispatcherTimer

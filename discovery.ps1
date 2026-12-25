@@ -162,6 +162,12 @@ function Set-MiniMode($enabled) {
  $transport.Cursor = if ($enabled) { 'SizeAll' } else { 'Arrow' }
  $nowPlaying.Cursor = if ($enabled) { 'SizeAll' } else { 'Hand' }
  $miniButton.Cursor = $closePlayer.Cursor = 'Hand'
+ if($script:deckMode -and $script:player){
+  $script:player.Height=if($enabled){456}else{205}
+  if($script:player.CoreWebView2){
+   $script:player.CoreWebView2.PostWebMessageAsJson((@{kind='fold';folded=(!$enabled)}|ConvertTo-Json -Compress))
+  }
+ }
  $height = 510
  if ($enabled) {
   $playerDock.Measure([Windows.Size]::new(336,[double]::PositiveInfinity))

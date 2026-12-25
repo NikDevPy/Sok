@@ -224,6 +224,7 @@ function Show-SingleCard {
  Set-CoverAccent $cover
 }
 function Stop-AlbumPlayer {
+ Stop-Deck
  if ($script:mini) { Set-MiniMode $false }
  if ($script:player) {
   $playerDock.Visibility = 'Collapsed'
@@ -250,6 +251,7 @@ function Start-AlbumPlayer($sender) {
   $miniArt.Source = (New-Cover $script:currentAlbum.cover 36).Source
   $nowPlaying.ToolTip = Get-AlbumKey $script:currentAlbum
   $playerDock.Visibility = 'Visible'
+  $script:deckMode = $script:epic
   $browser.Height = 205
   $browser.Tag = $sender.Tag
   $browser.CreationProperties = New-Object Microsoft.Web.WebView2.Wpf.CoreWebView2CreationProperties
@@ -259,15 +261,18 @@ function Start-AlbumPlayer($sender) {
    if (-not $eventArgs.IsSuccess) { Stop-AlbumPlayer; $script:playButton.Content = (Get-UiText 'Откройте на YouTube' 'Open on YouTube'); return }
    $view.Add_WebMessageReceived({
     param($source,$message)
+    if ($message.Source -like 'https://sok.example/*' -and $source -eq $script:player -and $message.TryGetWebMessageAsString() -eq 'deck') { Start-Deck; return }
     if ($message.Source -like 'https://sok.example/*' -and $message.TryGetWebMessageAsString() -eq 'unavailable') {
      $nowPlaying.Text = (Get-UiText 'Недоступно · Открыть на YouTube ↗' 'Unavailable · Open on YouTube ↗')
     }
    })
    $view.CoreWebView2.SetVirtualHostNameToFolderMapping('sok.example',(Join-Path $PSScriptRoot 'player'),'DenyCors')
-   $view.CoreWebView2.Navigate("https://sok.example/index.html#$($view.Tag)")
+   $query=if($script:deckMode){"?crypt&lang=$($script:preferences.language)"}else{''}
+   $view.CoreWebView2.Navigate("https://sok.example/index.html$query#$($view.Tag)")
   })
   [void]$playerDock.Children.Add($browser)
   [void]$browser.EnsureCoreWebView2Async($null)
+  if($script:deckMode){Set-MiniMode $true}
   $sender.Content = (Get-UiText '■ Закрыть плеер' '■ Close player')
  } catch {
   Stop-AlbumPlayer
