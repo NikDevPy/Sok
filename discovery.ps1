@@ -135,7 +135,7 @@ function Set-MiniMode($enabled) {
  $panel.Visibility = $scroll.Visibility
  $miniButton.Content = if ($enabled) { (Get-UiText 'Развернуть' 'Expand') } else { (Get-UiText 'Мини' 'Mini') }
  $miniArt.Visibility = if ($enabled) { 'Visible' } else { 'Collapsed' }
- $window.Height = $(if ($enabled) { 310 } else { 510 }) * $script:preferences.scale
+ $window.Height = $(if ($enabled) { 310 } else { 510 }) * ($script:preferences.scale / 100.0)
 }
 function Set-CoverAccent($image) {
  $bitmap = $image.Source

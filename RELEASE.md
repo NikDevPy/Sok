@@ -1,5 +1,5 @@
 ## Русский
-- Переключатели «Список» и «По одной» остаются на месте при смене вида. Вкладки и кнопки доступны даже при прокрутке списка.
+- Исправлена высота плеера при переключении «Мини» и «Развернуть». Оба режима учитывают выбранный масштаб.
 
 ## English
-- The list and single-album buttons stay in place when you switch views. Tabs and view controls remain visible as you scroll.
+- Fixed oversized windows when switching between Mini and Expand. Both modes respect the widget scale.
