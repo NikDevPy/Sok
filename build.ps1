@@ -2,12 +2,12 @@
 $out = Join-Path $PSScriptRoot 'dist'
 $stage = Join-Path $out ('payload-' + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $stage -Force | Out-Null
-$files = 'VERSION','skins.ps1','original.png','NAudio-LICENSE.md','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
+$files = 'VERSION','epic.ps1','skins.ps1','original.png','NAudio-LICENSE.md','RELEASE.md','update.ps1','Sok.ico','widget.ps1','library.ps1','discovery.ps1','add-albums.ps1','launch-search.vbs','launch-widget.vbs','install.ps1','Install.cmd','README.md'
 foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }
 New-Item -Path (Join-Path $stage 'player') -ItemType Directory -Force | Out-Null
-foreach ($asset in 'index.html','deck.css','deck.js','crypt.png','keys.png','controls.png','frame.png','energy.png') {
+foreach ($asset in 'index.html','deck.css','deck.js','epic.js','epic.html','epic.css','sheet1.png','sheet2.png','sheet3.png','sheet4.png','sheet5.png','sheet6.png','crypt.png','keys.png','controls.png','frame.png','energy.png') {
  Copy-Item "$PSScriptRoot/player/$asset" "$stage/player/$asset" -Force
 }
 $hashes = @{
@@ -24,6 +24,7 @@ foreach($n in 'Core','Wasapi'){
  try { [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("lib/netstandard2.0/$dll"),"$stage/$dll",$true) } finally { $archive.Dispose() }
  $files += $dll
 }
+Copy-Item "$stage/original.png" "$stage/player/original.png"
 $package = Join-Path $out 'webview.zip'
 Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/1.0.4402.50/microsoft.web.webview2.1.0.4402.50.nupkg' -OutFile $package
 $archive = [IO.Compression.ZipFile]::OpenRead($package)

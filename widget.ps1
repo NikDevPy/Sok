@@ -719,7 +719,7 @@ $timer.Add_Tick({
    $script:updateState = 'ready'
    Sync-UpdateSettings
   }
-  if (!$busy -and $now -gt $script:launchUntil -and $playerDock.Visibility -ne 'Visible' -and ($script:restartRequested -or (!$window.IsMouseOver -and (!$window.IsKeyboardFocusWithin -or !$window.IsActive))) -and $updateReady.WaitOne(0)) {
+  if (!$script:player -and !$busy -and $now -gt $script:launchUntil -and $playerDock.Visibility -ne 'Visible' -and ($script:restartRequested -or (!$window.IsMouseOver -and (!$window.IsKeyboardFocusWithin -or !$window.IsActive))) -and $updateReady.WaitOne(0)) {
    $window.Close()
    return
   }
@@ -747,6 +747,8 @@ $timer.Add_Tick({
   $searchStatus.Visibility = 'Visible'
  } catch [System.IO.IOException] { return }
 })
+. (Join-Path $PSScriptRoot 'epic.ps1')
+$window.Add_Loaded({if($script:epic){Open-Epic}})
 $timer.Start()
 $window.Add_ContentRendered({ Send-Behind })
 $window.Add_Deactivated({ Send-Behind })

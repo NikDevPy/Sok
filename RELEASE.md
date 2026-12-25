@@ -1,9 +1,11 @@
 ## Русский
-- Winamp Epic оформляет весь виджет. Каменная рамка, кристаллы и рельефные кнопки доступны в библиотеке, истории, настройках и плеере.
-- Зелёная волна движется по визору и реагирует на пики звука. Кнопка списка выдвигает треки с таймкодами, если они есть в описании.
-- Скин Original можно вернуть в настройках.
+- Winamp Epic получил единый каменный корпус. Перемещайте виджет за верхнюю панель или каменный рельеф. В шапке осталась зелёная пластинка без подписи.
+- Подсветка и энергия реагируют на пики громкости. Управление доступно в библиотеке, истории и настройках.
+- Кнопка списка выдвигает треки по таймкодам. Стрелка возвращает в библиотеку, крестик останавливает воспроизведение.
+- Оценка сохраняется по кнопке. Для оценок 1–5 можно указать причину. Вернуться к Original можно в разделе «Внешний вид».
 
 ## English
-- Winamp Epic adds a carved stone frame and crystal controls across the library, history, settings and player.
-- A moving energy wave responds to audio peaks. Open the track drawer to follow timestamps from the video description.
-- Restore Original in Settings.
+- Winamp Epic has a carved stone shell. Drag the top panel or relief. A green record replaces the header wordmark.
+- Crystal lighting follows volume peaks. Playback controls remain available while browsing.
+- Open the track drawer to follow timestamps. Go back to browse, or close to stop playback.
+- Confirm ratings with Save and optionally explain scores of 1–5. Return to Original under Appearance.

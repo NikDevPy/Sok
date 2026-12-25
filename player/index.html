@@ -13,6 +13,8 @@
 <iframe title="YouTube" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <script>
 const id = location.hash.slice(1);
+const bridge = location.search === '?bridge';
+function report(data){if(bridge)parent.postMessage(data,'https://sok.example')}
 const test = location.search === '?test';
 const frame = document.querySelector('iframe');
 frame.id = 'album';
@@ -23,6 +25,14 @@ if (/^[\w-]{11}$/.test(id)) frame.src =
 function onYouTubeIframeAPIReady() {
   const player = new YT.Player('album', {events: {
     onReady({target}) {
+      if(bridge){
+        addEventListener('message',e=>{
+          if(e.origin!=='https://sok.example'||e.source!==parent)return;
+          if(e.data.op==='toggle')target.getPlayerState()===1?target.pauseVideo():target.playVideo();
+          if(e.data.op==='seek'&&Number.isFinite(e.data.value)){target.seekTo(e.data.value,true);target.playVideo()}
+        });
+        setInterval(()=>report({live:target.getPlayerState()===1,time:target.getCurrentTime(),duration:target.getDuration()}),300);
+      }
       if(window.attachAlbum)window.attachAlbum(target);
       function remember() {
         const time = Math.floor(target.getCurrentTime());
@@ -38,7 +48,7 @@ function onYouTubeIframeAPIReady() {
     },
     onError({data}) {
       document.title = 'error ' + data;
-      window.chrome.webview.postMessage('unavailable');
+      if(bridge)report({error:data});else window.chrome.webview.postMessage('unavailable');
     }
   }});
 }

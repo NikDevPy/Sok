@@ -62,7 +62,7 @@ function Add-SkinPicker {
    $script:preferences.skin=$sender.Tag
    Save-Preferences
    Set-Skin
-   Show-Settings
+   if($script:epic){Open-Epic}else{Show-Settings}
   }
   $tile.Tag=$id
   $tile.HorizontalContentAlignment='Stretch'
