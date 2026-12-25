@@ -20,9 +20,8 @@ header .key{top:13px;width:52px;height:53px}
 #heart{left:320px;background-position:-363px -50px}
 #gear{left:376px;background-position:-419px -50px}
 #oracle{position:absolute;top:108px;left:32px;width:448px;height:126px;overflow:hidden;cursor:move;mask-image:linear-gradient(90deg,transparent,#000 4% 96%,transparent)}
-#face,#bolt,#wave{position:absolute;inset:0;background:url(sheet6.png) -38px -730px;mask-image:linear-gradient(transparent,#000 18% 82%,transparent)}
+#face,#wave{position:absolute;inset:0;background:url(sheet6.png) -38px -730px;mask-image:linear-gradient(transparent,#000 18% 82%,transparent)}
 #face{filter:brightness(calc(.94 + var(--peak)*.5))}
-#bolt{background-position:-1044px -730px;opacity:clamp(0,calc((var(--peak) - .56)*2.1),1);mix-blend-mode:screen;transition:opacity .15s}
 #wave{inset:-10% -100%;background:url(energy.png) center/50% 68% repeat-x;opacity:calc(.08 + var(--peak)*.57);mix-blend-mode:screen;animation:flow 7s linear infinite}
 @keyframes flow{to{transform:translateX(50%)}}
 #vu{position:absolute;left:10px;top:35px;filter:drop-shadow(0 0 4px #0f7)}
@@ -36,7 +35,7 @@ footer{position:absolute;left:0;top:828px;width:512px;height:139px}
 #page,#playing{min-height:0;display:flex;flex-direction:column;flex:1;padding:8px 13px 10px}
 .scroll{overflow:auto;min-height:0;flex:1;padding:0 4px 8px;overscroll-behavior:contain}
 .enter{animation:slide .25s ease-out}
-@keyframes slide{from{transform:translateY(26px);opacity:0}}
+@keyframes slide{from{transform:translateY(9px);opacity:.68}}
 .line,.tabs,.view,.entry,.album,.row,.rating,.seek{display:flex;gap:12px;align-items:center}
 .line,.tabs,.row,.rating{justify-content:space-between}
 .tabs{height:57px;flex:none;margin-bottom:12px;border-bottom:1px solid #585e53}
@@ -212,3 +211,17 @@ input[type=range]{background:linear-gradient(180deg,#0b120c 0%,transparent 45%,#
 #case button:active{transform:none}
 #case .key:hover{cursor:pointer}
 #case .key:disabled{cursor:default}
+/* Keep the opaque display in place over the artwork printed on the chassis. */
+#glass{isolation:isolate}
+#glass #page{overflow:hidden}
+#case.live #grip:before{animation:none;opacity:calc(.21 + var(--peak)*.72);transform:scaleY(calc(.7 + var(--hit,0)*.8))}
+#case.live #face{filter:brightness(calc(.94 + var(--peak)*.12))}
+#case.live #wave{opacity:calc(.06 + var(--peak)*.32 + var(--hit,0)*.36)}
+#eyes{position:absolute;inset:0;width:100%;height:100%;fill:#ccffec;opacity:0;pointer-events:none;
+ filter:drop-shadow(0 0 1px #08ff88) drop-shadow(0 0 4px #00ff64) drop-shadow(0 0 9px #0f6)}
+.live #eyes{opacity:clamp(0,calc(var(--peak)*.52 + var(--hit,0)*.92),1)}
+#oracle{clip-path:inset(0)}
+#oracle #wave{animation:none;inset:0;background-size:100% 70%;background-repeat:no-repeat;
+ mask-image:linear-gradient(90deg,black 10%,transparent 38% 66%,black 92%);
+ transform:scaleY(calc(.55 + var(--peak)*.58 + var(--hit,0)*.35))}
+#oracle #vu{top:48px}
