@@ -7,7 +7,7 @@ foreach ($name in $files) {
  Copy-Item -LiteralPath (Join-Path $PSScriptRoot $name) -Destination $stage -Force
 }
 New-Item -Path (Join-Path $stage 'player') -ItemType Directory -Force | Out-Null
-foreach ($asset in 'index.html','deck.css','deck.js','crypt.png') {
+foreach ($asset in 'index.html','deck.css','deck.js','crypt.png','keys.png','controls.png','frame.png','energy.png') {
  Copy-Item "$PSScriptRoot/player/$asset" "$stage/player/$asset" -Force
 }
 $hashes = @{

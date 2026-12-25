@@ -1,6 +1,9 @@
 ﻿$script:classicLogo=$logo.Source
 $script:originalStyle=$window.Resources.MergedDictionaries[0]
 $script:emerald=@{
+ '#B9935D'='#248E55';'#40382D'='#1C3529';'#E2D9CB'='#D4E5DC';'#AA9065'='#51BD76'
+ '#211E18'='#07130A';'#24211C'='#0C1911';'#373025'='#142D1D';'#483D2E'='#2A4433'
+ '#B9AE9A'='#9CB5A9';'#C6BDAF'='#A7C6B4';'#F8EFDC'='#DDF9E8';'#C9C0B1'='#ACCCBB'
  '#181713'='#050A08';'#292720'='#101D19';'#24231F'='#0D1915';'#393023'='#153D2C'
  '#F6EFDC'='#DCEDE5';'#FAF3E4'='#E9FFF2';'#D1C9BA'='#ADC7BE';'#D7AE72'='#60E4A1'
  '#DCAD69'='#68FFAC';'#F1BE74'='#82FFC2';'#D6A75F'='#38FF91';'#3D372B'='#174530'
@@ -29,6 +32,7 @@ function Set-Skin {
   $logo.Stretch='Uniform'
   $title.Foreground='#F6EFDC'
  }
+ Set-StoneFrame
  $searchProgress.Style=$window.FindResource('SearchProgress')
  $nowPlaying.Foreground=if($script:epic){'#72FFAB'}else{'#DCAD69'}
 }
@@ -127,3 +131,63 @@ $script:deckTimer.Add_Tick({
   }
  }catch{$script:meter=$null}
 })
+$script:classicKeys=@($add.Content,$historyButton.Content,$gear.Content)
+$script:keyCache=@{}
+function Get-StoneKey([int]$index){
+ if(!$script:keyCache.ContainsKey($index)){
+  $atlas=if($index -lt 9){'keys'}else{'controls'}
+  if(!$script:keyCache.ContainsKey($atlas)){
+   $script:keyCache[$atlas]=[Windows.Media.Imaging.BitmapImage]::new([uri]"$PSScriptRoot\player\$atlas.png")
+  }
+  $source=$script:keyCache[$atlas]
+  $edge=[int]($source.PixelWidth/3)
+  $rect=[Windows.Int32Rect]::new(($index%3)*$edge,[math]::Floor(($index%9)/3)*$edge,$edge,$edge)
+  $pic=[Windows.Media.Imaging.CroppedBitmap]::new($source,$rect)
+  $pic.Freeze()
+  $script:keyCache[$index]=$pic
+ }
+ return $script:keyCache[$index]
+}
+function Set-StoneKey($button,$index,$size=30){
+ $img=New-Object Windows.Controls.Image
+ $img.Source=Get-StoneKey $index
+ $img.Width=$img.Height=$size
+ [Windows.Media.RenderOptions]::SetBitmapScalingMode($img,'HighQuality')
+ $button.Padding='0'
+ $button.BorderThickness='0'
+ $button.Content=$img
+ $button.HorizontalContentAlignment='Center'
+}
+function Set-StoneFrame {
+ $keys=@($add,$historyButton,$gear)
+ if($script:epic){
+  $frame=[Windows.Media.ImageBrush]::new([Windows.Media.Imaging.BitmapImage]::new([uri]"$PSScriptRoot\player\frame.png"))
+  $frame.Stretch='Fill'
+  $window.Background=$frame
+  $layout.Margin="31,37,31,37"
+  $scroll.Margin='0,0,-6,0'
+  $cards.Margin='0,0,6,0'
+  $header.Margin='9,0,11,7'
+  $title.FontFamily='Palatino Linotype'
+  $title.FontWeight='Bold'
+  for($i=0;$i -lt 3;$i++){Set-StoneKey $keys[$i] $i 32}
+  Set-StoneKey $closePlayer 8
+  $closePlayer.Width=32
+  $script:slab=[Windows.Media.ImageBrush]::new((Get-StoneKey 16))
+  $script:slab.Stretch='Fill'
+  $script:slab.Opacity=.85
+ }else{
+  $layout.Margin='22'
+  $scroll.Margin='0,0,-12,0'
+  $cards.Margin='0,0,12,0'
+  $header.Margin='0,0,0,8'
+  $title.FontFamily='Georgia'
+  $title.FontWeight='Normal'
+  for($i=0;$i -lt 3;$i++){$keys[$i].Content=$script:classicKeys[$i]}
+  $closePlayer.Content='×'
+  $closePlayer.Width=[double]::NaN
+  $closePlayer.Padding='8,2'
+  $closePlayer.BorderThickness='1'
+ }
+ Update-MiniButton
+}

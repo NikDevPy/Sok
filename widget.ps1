@@ -380,12 +380,17 @@ try {
 . (Join-Path $PSScriptRoot 'skins.ps1')
 function Set-TextScale($node) {
  if ($script:epic -and ($node -is [Windows.Controls.TextBlock] -or $node -is [Windows.Controls.Button] -or $node -is [Windows.Controls.TextBox])) {
-  foreach($prop in 'Foreground','Background'){
+  foreach($prop in 'Foreground','Background','BorderBrush'){
    if($node.$prop -is [Windows.Media.SolidColorBrush]){
-    $key=$node.$prop.ToString().Replace('#FF','#')
+    $key=$node.$prop.ToString() -replace '^#FF','#'
     if($script:emerald.ContainsKey($key)){$node.$prop=$script:emerald[$key]}
    }
   }
+ }
+ if($script:epic -and $node -is [Windows.Controls.Button] -and $node.Content -is [string] -and $node.BorderThickness.Left -gt 0 -and $node.Content -notin '☆','★'){
+  $node.Background=$script:slab
+  $node.BorderThickness='0'
+  $node.Padding='14,9'
  }
  if ($node -isnot [Windows.DependencyObject]) { return }
  if ($node -is [Windows.Controls.TextBlock] -or $node -is [Windows.Controls.Button]) {
@@ -544,6 +549,7 @@ function Show-Album($a) {
   $s = New-Object Windows.Controls.Button
   $s.Style = $window.FindResource('StarButton')
   $s.Content = '☆'
+  if($script:epic){Set-StoneKey $s 1 26; $s.Opacity=.58}
   $s.Tag = $n
   $s.ToolTip = (Get-UiText "$n из 10" "$n of 10")
   $s.FontSize = 20
@@ -551,6 +557,7 @@ function Show-Album($a) {
   $s.Add_MouseEnter({
    param($sender,$eventArgs)
    foreach ($star in $sender.Parent.Children) {
+    if($script:epic){$lit=$star.Tag -le $sender.Tag; $star.Content.Source=Get-StoneKey $(if($lit){15}else{1});$star.Opacity=if($lit){1}else{.58};continue}
     $star.Content = if ($star.Tag -le $sender.Tag) { '★' } else { '☆' }
     $star.Foreground = if ($star.Tag -le $sender.Tag) { '#F3C57B' } else { '#A99470' }
    }
@@ -560,7 +567,7 @@ function Show-Album($a) {
  }
  $stars.Add_MouseLeave({
   param($sender,$eventArgs)
-  foreach ($star in $sender.Children) { $star.Content = '☆'; $star.Foreground = '#A99470' }
+  foreach ($star in $sender.Children) { if($script:epic){$star.Content.Source=Get-StoneKey 1;$star.Opacity=.58;continue}; $star.Content = '☆'; $star.Foreground = '#A99470' }
  })
  $cards.Children.Add($stars) | Out-Null
  $hist=New-Object Windows.Controls.TextBlock; $hist.TextWrapping='Wrap'; $hist.Margin='0,0,0,16'

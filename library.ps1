@@ -139,6 +139,11 @@ function Add-LibraryControls {
  }
  $list = New-LibraryIcon (Get-UiText 'Список' 'List') 'M2,4 H4 M6,4 H16 M2,9 H4 M6,9 H16 M2,14 H4 M6,14 H16' $change (-not $script:preferences.compact)
  $single = New-LibraryIcon (Get-UiText 'По одной' 'One at a time') 'M3,2 H15 V13 H3 Z M5,16 H13' $change $script:preferences.compact
+ if($script:epic){
+  Set-StoneKey $list 9 29
+  Set-StoneKey $single 10 29
+  if($script:preferences.compact){$list.Opacity=.55}else{$single.Opacity=.55}
+ }
  $list.Tag = $false
  $list.Margin = '0,0,7,0'
  $single.Tag = $true
@@ -181,6 +186,7 @@ function Show-SingleCard {
  if ($total -gt 1) {
   $prev = New-LibraryIcon (Get-UiText 'Предыдущий альбом' 'Previous album') 'M12,2 L5,9 L12,16' { $script:page--; Update-Cards }
   $next = New-LibraryIcon (Get-UiText 'Следующий альбом' 'Next album') 'M6,2 L13,9 L6,16' { $script:page++; Update-Cards }
+  if($script:epic){Set-StoneKey $prev 12 27;Set-StoneKey $next 13 27}
   [Windows.Controls.DockPanel]::SetDock($next,'Right')
   [void]$nav.Children.Add($prev)
   [void]$nav.Children.Add($next)

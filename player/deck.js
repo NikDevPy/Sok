@@ -35,6 +35,7 @@ function initDeck(){
  drawer.onwheel=()=>follow=Date.now()+4000;
  function refresh(){
   const t=p?.getCurrentTime()||0,playing=p?.getPlayerState()===1;
+  el('toggle').classList.toggle('playing',playing);
   el('toggle').textContent=playing?'Ⅱ':'▶';
   el('clock').textContent=stamp(t)+'  /  '+stamp(p?.getDuration()||0);
   let i=-1;while(tracks[i+1]?.seconds<=t)i++;

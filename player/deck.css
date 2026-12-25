@@ -32,3 +32,19 @@ body.crypt{margin:0;overflow:hidden;background:#030806;color:#e3ffee;font:15px "
 #drawer button.current{box-shadow:inset 3px 0 #48ff97,inset 0 1px #193729,inset 0 -1px #13291e}
 #drawer button.current time{color:#86ffb9}
 @media(min-width:420px){#drawer button{font-size:17px}#drawer button.current{font-size:20px}#drawer time{font-size:14px}}
+.crypt #deck{padding:0 0 4px;clip-path:none;border:0;background:#030805;box-shadow:none}
+#altar{box-shadow:inset 0 -7px 10px #020604;border:0}
+#altar:before{background:linear-gradient(transparent 46%,#030907 100%)}
+#altar:after{inset:0 -80%;background:url(energy.png) center/50% 65% repeat-x;top:-23%;mix-blend-mode:screen;opacity:calc(.21 + var(--pulse,0)*.68);animation:surge 8s linear infinite}
+@keyframes surge{to{transform:translateX(50%)}}
+#meter{z-index:1}
+#readout{z-index:2}
+#rail{gap:7%;justify-content:center;padding:4px 0;background:url(energy.png) center/120% 90% no-repeat}
+#deck #rail button{height:clamp(36px,11vw,55px);aspect-ratio:1;flex:none;padding:0;border:0;box-shadow:none;color:transparent;font-size:0;background: url(keys.png) var(--x,50%) var(--y,50%)/300% 300% no-repeat;border-radius:12%;filter:drop-shadow(0 1px 3px #000);transition:filter .15s,transform .15s}
+#deck #rail button:hover:not(:disabled),#deck #rail button[aria-expanded=true]{filter:brightness(1.35) drop-shadow(0 0 4px #23ff83)}
+#deck #rail button:active:not(:disabled){transform:scale(.91)}
+#prev{--x:0%}#next{--x:100%}#toggle.playing{--y:100%}
+#deck #rail #list{background-image:url(controls.png);--x:0%;--y:0%}
+#drawer.open{margin:0;height:39%}
+#drawer button.current{background:linear-gradient(90deg,#0b4121cc,#04170fe8),url(energy.png) center/100% 160%;color:#a3ffb0}
+@media(prefers-reduced-motion:reduce){#altar:after{animation:none}}

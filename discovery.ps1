@@ -147,6 +147,7 @@ function Update-MiniButton {
   $miniButton.Width = [double]::NaN
   $miniButton.Padding = '6,2'
  }
+ if($script:epic){Set-StoneKey $miniButton $(if($script:mini){6}else{17}); $miniButton.Width=32}
  $miniButton.ToolTip = $label
  [Windows.Automation.AutomationProperties]::SetName($miniButton,$label)
 }
@@ -158,20 +159,21 @@ function Set-MiniMode($enabled) {
  $miniArt.Visibility = if ($enabled) { 'Visible' } else { 'Collapsed' }
  $script:dragOrigin = $null
  $layout.Margin = if ($enabled) { '12,8,12,12' } else { '22' }
+ if($script:epic){$layout.Margin = "31,37,31,37"}
  $transport.Margin = if ($enabled) { '0,0,0,6' } else { '0,7,0,5' }
  $transport.Cursor = if ($enabled) { 'SizeAll' } else { 'Arrow' }
  $nowPlaying.Cursor = if ($enabled) { 'SizeAll' } else { 'Hand' }
  $miniButton.Cursor = $closePlayer.Cursor = 'Hand'
  if($script:deckMode -and $script:player){
-  $script:player.Height=if($enabled){456}else{205}
+  $script:player.Height=if($enabled){406}else{205}
   if($script:player.CoreWebView2){
    $script:player.CoreWebView2.PostWebMessageAsJson((@{kind='fold';folded=(!$enabled)}|ConvertTo-Json -Compress))
   }
  }
  $height = 510
  if ($enabled) {
-  $playerDock.Measure([Windows.Size]::new(336,[double]::PositiveInfinity))
-  $height = [Math]::Ceiling($playerDock.DesiredSize.Height + 20)
+  $playerDock.Measure([Windows.Size]::new((360-$layout.Margin.Left-$layout.Margin.Right),[double]::PositiveInfinity))
+  $height = [Math]::Ceiling($playerDock.DesiredSize.Height + $layout.Margin.Top + $layout.Margin.Bottom)
  }
  $window.Height = $height * ($script:preferences.scale / 100.0)
 }

@@ -1,9 +1,9 @@
 ## Русский
-- В настройках выбирайте Original или Winamp Epic. Выбор сохраняется.
-- В Winamp Epic плеер открывается в каменной крипте. Зелёный индикатор реагирует на уровень звука WebView2.
-- Выдвижной трек-лист читает таймкоды из описания YouTube. Нажмите на трек для перехода. Стрелка возвращает в библиотеку без остановки музыки.
+- Winamp Epic оформляет весь виджет. Каменная рамка, кристаллы и рельефные кнопки доступны в библиотеке, истории, настройках и плеере.
+- Зелёная волна движется по визору и реагирует на пики звука. Кнопка списка выдвигает треки с таймкодами, если они есть в описании.
+- Скин Original можно вернуть в настройках.
 
 ## English
-- Pick Original or Winamp Epic in Settings. Your choice persists.
-- Winamp Epic opens a stone crypt player with a green WebView2 audio peak display.
-- The sliding track list follows timestamps from YouTube descriptions. Click a track to seek, or use the back arrow to browse while listening.
+- Winamp Epic adds a carved stone frame and crystal controls across the library, history, settings and player.
+- A moving energy wave responds to audio peaks. Open the track drawer to follow timestamps from the video description.
+- Restore Original in Settings.
