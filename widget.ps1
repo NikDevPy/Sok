@@ -6,6 +6,32 @@ Add-Type @'
 using System;
 using System.Runtime.InteropServices;
 public static class DesktopWidgetNative {
+    [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out Rect bounds);
+    [StructLayout(LayoutKind.Sequential)] struct Rect { public int left,top,right,bottom; }
+    [DllImport("user32.dll")] static extern int SetWindowRgn(IntPtr h, IntPtr region, bool redraw);
+    [DllImport("gdi32.dll")] static extern IntPtr CreatePolygonRgn(int[] points,int count,int mode);
+    [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr obj);
+    public static void Shape(IntPtr h,bool enabled,bool mini) {
+        if(h==IntPtr.Zero)return;
+        if(!enabled){SetWindowRgn(h,IntPtr.Zero,true);return;}
+        Rect r;
+        if(!GetWindowRect(h,out r))return;
+        int w=r.right-r.left, height=r.bottom-r.top, design=mini?796:1024;
+        if(w<=0||height<=0)return;
+        double scale=Math.Min(w/500.0,height/(design-44.0));
+        // Outline of the 512px stone chassis. Negative offsets follow the movable footer.
+        int[] half={256,37,206,37,189,25,57,25,32,40,30,29,10,49,10,128,20,145,10,178,10,221,14,235,10,251,
+            11,-263,10,-227,12,-207,10,-191,10,-71,47,-36,53,-28,95,-28,102,-39,154,-40,170,-50,256,-50};
+        int[] poly=new int[half.Length*2];
+        for(int i=0;i<half.Length;i+=2){
+            int x=(int)Math.Round(w/2.0+(half[i]-256)*scale);
+            int y=(int)Math.Round(height/2.0+(half[i+1]+(half[i+1]<0?design:0)-design/2.0)*scale);
+            poly[i]=x;poly[i+1]=y;
+            poly[poly.Length-2-i]=w-x;poly[poly.Length-1-i]=y;
+        }
+        IntPtr region=CreatePolygonRgn(poly,poly.Length/2,1);
+        if(region!=IntPtr.Zero && SetWindowRgn(h,region,true)==0)DeleteObject(region);
+    }
     [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint flags);
 }
 '@

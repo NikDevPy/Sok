@@ -31,7 +31,9 @@ function onYouTubeIframeAPIReady() {
           if(e.data.op==='toggle')target.getPlayerState()===1?target.pauseVideo():target.playVideo();
           if(e.data.op==='seek'&&Number.isFinite(e.data.value)){target.seekTo(e.data.value,true);target.playVideo()}
         });
-        setInterval(()=>report({live:target.getPlayerState()===1,time:target.getCurrentTime(),duration:target.getDuration()}),300);
+        const sync=()=>report({live:target.getPlayerState()===1,time:target.getCurrentTime(),duration:target.getDuration()});
+        sync();
+        setInterval(sync,125);
       }
       if(window.attachAlbum)window.attachAlbum(target);
       function remember() {

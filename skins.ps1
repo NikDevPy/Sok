@@ -97,7 +97,7 @@ function Start-Deck {
  $script:deckTimer.Start()
 }
 $script:deckTimer=New-Object Windows.Threading.DispatcherTimer
-$script:deckTimer.Interval=[timespan]::FromMilliseconds(48)
+$script:deckTimer.Interval=[timespan]::FromMilliseconds(33)
 $script:deckTimer.Add_Tick({
  if(!$script:player){Stop-Deck;return}
  if($script:metaTask -and ($script:metaTask.IsCompleted -or [datetime]::UtcNow -gt $script:deadline)){
@@ -124,6 +124,7 @@ $script:deckTimer.Add_Tick({
     if($ids -contains [int]$session.GetProcessID -and [int]$session.State -eq 1){$script:meter=$session.AudioMeterInformation;break}
    }
    $dev.Dispose()
+   if(!$script:meter){$script:nextMeter=[datetime]::UtcNow.AddMilliseconds(450)}
   }
   if($script:meter){
    $value=$script:meter.MasterPeakValue

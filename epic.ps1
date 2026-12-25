@@ -8,6 +8,13 @@ function Send-EpicState($action=''){
  if($script:updateState -eq 'ready' -and (Test-Path "$PSScriptRoot\pending.md")){$notesPath="$PSScriptRoot\pending.md"}
  Send-Epic @{kind='state';action=$action;albums=$script:epicAlbums;ratings=@(Read-Ratings);seen=@($script:library.seen);later=@($script:library.later);prefs=$script:preferences;version=(Get-Content "$PSScriptRoot\VERSION" -Raw).Trim();notes=[IO.File]::ReadAllText($notesPath);update=$script:updateState}
 }
+function Sync-EpicOutline {
+ if($script:epicBrowser){
+  [DesktopWidgetNative]::Shape([Windows.Interop.WindowInteropHelper]::new($window).Handle,$true,[bool]$script:epicMini)
+ }
+}
+$window.Add_SizeChanged({Sync-EpicOutline})
+$window.Add_DpiChanged({[void]$window.Dispatcher.BeginInvoke([Action]{Sync-EpicOutline})})
 function Resize-Epic {
  $handle=[Windows.Interop.WindowInteropHelper]::new($window).Handle
  $area=[Windows.Forms.Screen]::FromHandle($handle).WorkingArea
@@ -20,6 +27,7 @@ function Resize-Epic {
  $window.Left=[math]::Max($area.Left/$dpi,[math]::Min($window.Left,$area.Right/$dpi-$window.Width))
 }
 function Exit-Epic {
+ [DesktopWidgetNative]::Shape([Windows.Interop.WindowInteropHelper]::new($window).Handle,$false,$false)
  Stop-Deck
  $script:player=$null
  $script:epicReady=$false
@@ -193,6 +201,7 @@ function Open-Epic {
   })
   $window.Content=$web
   Resize-Epic
+  Sync-EpicOutline
   [void]$web.EnsureCoreWebView2Async($null)
  }catch{Set-Content "$PSScriptRoot\epic.log" "$($_.Exception.Message) $($_.ScriptStackTrace)";Exit-Epic}
 }

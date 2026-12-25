@@ -15,8 +15,6 @@ header{position:absolute;inset:37px 43px auto 43px;height:70px;cursor:move}
 .live #disc{animation:spin 6s linear infinite}
 @keyframes spin{to{rotate:1turn}}
 .key{position:absolute;background-image:url(sheet1.png);border-radius:9px}
-.key:hover:not(:disabled),.key.on,.live #play{box-shadow:inset 0 0 9px #0f9,0 0 14px #11fa723d;filter:drop-shadow(0 0 4px #56ff94) brightness(1.3)}
-.key:active:not(:disabled){box-shadow:inset 0 0 26px #13df69}
 header .key{top:13px;width:52px;height:53px}
 #plus{left:263px;background-position:-306px -50px}
 #heart{left:320px;background-position:-363px -50px}
@@ -187,12 +185,6 @@ input[type=range]{background:linear-gradient(180deg,#0b120c 0%,transparent 45%,#
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .seal{width:274px;height:176px;margin:32px auto;background:url(sheet3.png) -121px -592px}
 .vinyl{background:url(sheet1.png) -88px -90px/3072px 2048px;border-radius:50%;width:124px;height:124px}
-#plus:hover:not(:disabled),#plus:active:not(:disabled),#plus:disabled{background-image:url(sheet6.png);background-size:640px 427px;background-position:-211px -166px}
-#plus:active:not(:disabled){background-position:-363px -166px}
-#plus:disabled{background-position:-512px -166px}
-#case:not(.live) #play:hover:not(:disabled){background:url(sheet6.png) -451px -246px/1352px 901px}
-#case:not(.live) #play:active:not(:disabled){background-position:-765px -246px}
-#case #play:disabled{background:url(sheet6.png) -1083px -246px/1352px 901px}
 #page .entry:focus-visible{outline:2px solid #90ffae}
 #glass .stars button:hover{filter:drop-shadow(0 0 7px #27ff72)}
 #glass .empty{max-width:100%}
@@ -202,3 +194,21 @@ input[type=range]{background:linear-gradient(180deg,#0b120c 0%,transparent 45%,#
 #glass .clip{flex:1}
 #case #playerTop .line button{min-width:40px}
 @media (prefers-reduced-motion:no-preference){.live #oracle #wave{animation-duration:3.2s}}
+/* Only light the original keycap. The hit box and the pixels beneath it stay put. */
+#case .key{transform:none;box-shadow:none;outline-offset:1px;transition:filter .12s}
+#case .key:not(:disabled):is(:hover,.on,:focus-visible),#case.live #play{
+ filter:brightness(1.38) drop-shadow(0 0 3px #30f58077)
+}
+#case .key:after{content:"";position:absolute;inset:3px;pointer-events:none;opacity:0;
+ background:radial-gradient(ellipse,#33ff8840,transparent 71%);mix-blend-mode:screen;
+ clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%);
+ transition:opacity .12s}
+#case .key:not(:disabled):is(:hover,.on,:focus-visible):after{opacity:1}
+#case .key:not(:disabled):active{filter:brightness(.85)}
+#case .key:not(:disabled):active:after{opacity:1;background:radial-gradient(#17ff72b0,transparent 70%)}
+#case .key:disabled{filter:grayscale(1) brightness(.53)}
+#case header .key{clip-path:polygon(17% 4%,83% 4%,97% 18%,97% 82%,83% 96%,17% 96%,3% 82%,3% 18%)}
+#case header .key:focus-visible:after{box-shadow:inset 0 0 0 3px #91ffc7}
+#case button:active{transform:none}
+#case .key:hover{cursor:pointer}
+#case .key:disabled{cursor:default}
