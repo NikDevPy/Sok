@@ -1,5 +1,9 @@
 ## Русский
-- Исправлена высота плеера при переключении «Мини» и «Развернуть». Оба режима учитывают выбранный масштаб.
+- В мини-плеере стрелка назад возвращает к полному виджету.
+- Перетаскивайте окно за обложку, название или фон шапки. Положение сохраняется.
+- Высота мини-плеера подстраивается под содержимое и масштаб.
 
 ## English
-- Fixed oversized windows when switching between Mini and Expand. Both modes respect the widget scale.
+- Use the back arrow to return to the full widget.
+- Drag the mini player by its cover, title or header background. The position is saved.
+- The mini player fits its content at the selected scale.

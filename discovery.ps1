@@ -15,7 +15,7 @@ function Set-HeaderLanguage {
  $add.ToolTip = Get-UiText 'Найти до пяти альбомов' 'Find up to five albums'
  $title.ToolTip = Get-UiText 'Перетащите для перемещения' 'Drag to move'
  $closePlayer.ToolTip = Get-UiText 'Остановить и закрыть' 'Stop and close'
- $miniButton.Content = Get-UiText 'Мини' 'Mini'
+ Update-MiniButton
  foreach ($control in @($gear,$historyButton,$add)) {
   [Windows.Automation.AutomationProperties]::SetName($control,$control.ToolTip)
  }
@@ -129,13 +129,45 @@ function Update-HistoryMatches {
  }
  $script:noMatches.Visibility = if ($count -or -not $script:filterRows.Count) { 'Collapsed' } else { 'Visible' }
 }
+function Update-MiniButton {
+ if ($script:mini) {
+  $arrow = New-Object Windows.Shapes.Path
+  $arrow.Data = [Windows.Media.Geometry]::Parse('M16,9 H2 M8,3 L2,9 L8,15')
+  $arrow.Stroke = '#F1BE74'
+  $arrow.StrokeThickness = 1.6
+  $arrow.StrokeLineJoin = 'Round'
+  $arrow.Width = $arrow.Height = 18
+  $miniButton.Content = $arrow
+  $miniButton.Width = 32
+  $miniButton.Padding = '0'
+  $label = Get-UiText 'Назад к виджету' 'Back to widget'
+ } else {
+  $label = Get-UiText 'Мини' 'Mini'
+  $miniButton.Content = $label
+  $miniButton.Width = [double]::NaN
+  $miniButton.Padding = '6,2'
+ }
+ $miniButton.ToolTip = $label
+ [Windows.Automation.AutomationProperties]::SetName($miniButton,$label)
+}
 function Set-MiniMode($enabled) {
  $script:mini = $enabled
  $scroll.Visibility = if ($enabled) { 'Collapsed' } else { 'Visible' }
  $panel.Visibility = $scroll.Visibility
- $miniButton.Content = if ($enabled) { (Get-UiText 'Развернуть' 'Expand') } else { (Get-UiText 'Мини' 'Mini') }
+ Update-MiniButton
  $miniArt.Visibility = if ($enabled) { 'Visible' } else { 'Collapsed' }
- $window.Height = $(if ($enabled) { 310 } else { 510 }) * ($script:preferences.scale / 100.0)
+ $script:dragOrigin = $null
+ $layout.Margin = if ($enabled) { '12,8,12,12' } else { '22' }
+ $transport.Margin = if ($enabled) { '0,0,0,6' } else { '0,7,0,5' }
+ $transport.Cursor = if ($enabled) { 'SizeAll' } else { 'Arrow' }
+ $nowPlaying.Cursor = if ($enabled) { 'SizeAll' } else { 'Hand' }
+ $miniButton.Cursor = $closePlayer.Cursor = 'Hand'
+ $height = 510
+ if ($enabled) {
+  $playerDock.Measure([Windows.Size]::new(336,[double]::PositiveInfinity))
+  $height = [Math]::Ceiling($playerDock.DesiredSize.Height + 20)
+ }
+ $window.Height = $height * ($script:preferences.scale / 100.0)
 }
 function Set-CoverAccent($image) {
  $bitmap = $image.Source

@@ -104,14 +104,15 @@ $logo.VerticalAlignment = 'Center'
 $header.Children.Add($logo) | Out-Null
 $header.Children.Add($title) | Out-Null
 $panel.Children.Add($header) | Out-Null
-$title.Add_MouseLeftButtonDown({
+function Move-Widget {
  $script:dragging = $true
  try { $window.DragMove() } catch {} finally {
   $script:dragging = $false
   @{ left = $window.Left; top = $window.Top } | ConvertTo-Json | Set-Content -LiteralPath $positionPath -Encoding UTF8
   Send-Behind
  }
-})
+}
+$title.Add_MouseLeftButtonDown({ Move-Widget })
 $hint = New-Object Windows.Controls.TextBlock; $hint.Text = 'Даб · джангл · регги · джаз · фанк'; $hint.Margin = '0,0,0,18'; $panel.Children.Add($hint) | Out-Null
 $cards = New-Object Windows.Controls.StackPanel
 $cards.Margin = '0,0,12,0'
@@ -146,14 +147,31 @@ $miniButton.Add_Click({ Set-MiniMode (-not $script:mini) })
 $miniArt = New-Cover '' 36
 $miniArt.Visibility = 'Collapsed'
 $miniArt.Cursor = 'SizeAll'
-$miniArt.Add_MouseLeftButtonDown({ $window.DragMove(); Send-Behind })
+$transport.Background = 'Transparent'
+$transport.Add_PreviewMouseLeftButtonDown({
+ param($sender,$e)
+ $script:dragOrigin = $null
+ if ($script:mini -and !$miniButton.IsMouseOver -and !$closePlayer.IsMouseOver) {
+  $script:dragOrigin = $e.GetPosition($transport)
+ }
+})
+$transport.Add_PreviewMouseMove({
+ param($sender,$e)
+ if (!$script:dragOrigin -or $e.LeftButton -ne 'Pressed') { return }
+ $point = $e.GetPosition($transport)
+ if ([Math]::Abs($point.X - $script:dragOrigin.X) -lt [Windows.SystemParameters]::MinimumHorizontalDragDistance -and
+     [Math]::Abs($point.Y - $script:dragOrigin.Y) -lt [Windows.SystemParameters]::MinimumVerticalDragDistance) { return }
+ $script:dragOrigin = $null
+ $e.Handled = $true
+ Move-Widget
+})
 [void]$transport.Children.Add($miniArt)
 $nowPlaying = New-Object Windows.Controls.TextBlock
 $nowPlaying.TextTrimming = 'CharacterEllipsis'
 $nowPlaying.Foreground = '#DCAD69'
 $nowPlaying.VerticalAlignment = 'Center'
 $nowPlaying.Cursor = 'Hand'
-$nowPlaying.Add_MouseLeftButtonUp({ if ($script:player) { Start-Process ("https://www.youtube.com/watch?v=" + $script:player.Tag) } })
+$nowPlaying.Add_MouseLeftButtonUp({ if ($script:player -and (!$script:mini -or $script:dragOrigin)) { Start-Process ("https://www.youtube.com/watch?v=" + $script:player.Tag) } })
 [void]$transport.Children.Add($nowPlaying)
 [void]$playerDock.Children.Add($transport)
 [void]$layout.Children.Add($playerDock)
